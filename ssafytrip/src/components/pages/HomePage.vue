@@ -2,132 +2,177 @@
   <div class="home-page">
     <!-- 히어로 섹션 -->
     <section class="hero">
-      <div class="hero-overlay"></div>
-      <div class="container hero-container">
-        <div class="hero-content">
-          <h1 class="hero-title">당신만의 특별한 여행을 계획하세요</h1>
-          <p class="hero-subtitle">MyTrip과 함께 잊지 못할 여행 경험을 만들어보세요</p>
-          <div class="hero-buttons">
-            <button class="btn btn-primary">명소 탐색하기</button>
-            <button class="btn btn-outline btn-light">여행 계획 세우기</button>
+      <div class="container">
+        <h1 class="main-title">MyTrip과 함께하는 여행</h1>
+        <p class="hero-description text-center">여행의 모든 관정을 쉽고 편리하게 관리하세요</p>
+
+        <div class="search-container">
+          <div class="search-box">
+            <input type="text" placeholder="어디로 여행을 떠나시나요?" class="search-input" />
+            <button class="search-button">
+              <span class="search-icon">🔍</span>
+              검색
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 서비스 소개 섹션 -->
-    <section class="services">
+    <!-- 서비스 특징 섹션 -->
+    <section class="features">
       <div class="container">
-        <h2 class="section-title text-center">MyTrip과 함께하는 여행</h2>
-        <p class="section-description text-center">여행의 모든 과정을 쉽고 편리하게 관리하세요</p>
-
-        <div class="services-grid">
-          <div class="service-card">
-            <div class="service-icon">
-              <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="명소 탐색" />
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <img
+                src="https://images.unsplash.com/photo-1609138271261-a2c7e8636ff7?q=80&w=1974&auto=format&fit=crop"
+                alt="명소 탐색"
+              />
             </div>
-            <h3>명소 탐색</h3>
-            <p>전국의 다양한 관광 명소를 검색하고 정보를 확인하세요.</p>
+            <h3 class="feature-title">명소 탐색</h3>
+            <p class="feature-description">전국의 다양한 관광 명소를 검색하고 정보를 확인하세요.</p>
           </div>
 
-          <div class="service-card">
-            <div class="service-icon">
-              <img src="https://cdn-icons-png.flaticon.com/512/5726/5726532.png" alt="여행 계획" />
+          <div class="feature-card">
+            <div class="feature-icon">
+              <img
+                src="https://images.unsplash.com/photo-1548115184-bc6544d06a58?q=80&w=2070&auto=format&fit=crop"
+                alt="여행 계획"
+              />
             </div>
-            <h3>여행 계획</h3>
-            <p>나만의 맞춤형 여행 일정을 쉽게 만들고 관리하세요.</p>
+            <h3 class="feature-title">여행 계획</h3>
+            <p class="feature-description">나만의 맞춤형 여행 일정을 쉽게 만들고 관리하세요.</p>
           </div>
 
-          <div class="service-card">
-            <div class="service-icon">
-              <img src="https://cdn-icons-png.flaticon.com/512/3075/3075977.png" alt="여행 후기" />
+          <div class="feature-card">
+            <div class="feature-icon">
+              <img
+                src="https://images.unsplash.com/photo-1578500351865-d6c3706f46bc?q=80&w=2072&auto=format&fit=crop"
+                alt="여행 후기"
+              />
             </div>
-            <h3>여행 후기</h3>
-            <p>여행 경험을 공유하고 다른 여행자들의 이야기를 들어보세요.</p>
+            <h3 class="feature-title">여행 후기</h3>
+            <p class="feature-description">
+              여행 경험을 공유하고 다른 여행자들의 이야기를 들어보세요.
+            </p>
           </div>
 
-          <div class="service-card">
-            <div class="service-icon">
-              <img src="https://cdn-icons-png.flaticon.com/512/2991/2991231.png" alt="커뮤니티" />
+          <div class="feature-card">
+            <div class="feature-icon">
+              <img
+                src="https://images.unsplash.com/photo-1617440168937-c6497888fea9?q=80&w=1974&auto=format&fit=crop"
+                alt="커뮤니티"
+              />
             </div>
-            <h3>커뮤니티</h3>
-            <p>여행자들과 소통하며 유용한 정보와 팁을 교환하세요.</p>
+            <h3 class="feature-title">커뮤니티</h3>
+            <p class="feature-description">여행자들과 소통하며 유용한 정보와 팁을 교환하세요.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 인기 명소 섹션 -->
-    <section class="popular-attractions">
+    <!-- 인기 여행 명소 섹션 -->
+    <section class="popular-destinations">
       <div class="container">
-        <h2 class="section-title text-center">인기 여행 명소</h2>
+        <h2 class="section-title">인기 여행 명소</h2>
         <p class="section-description text-center">
           다른 여행자들이 많이 찾는 인기 명소를 확인해보세요
         </p>
 
-        <div class="attractions-grid">
-          <div
-            v-for="attraction in popularAttractions"
-            :key="attraction.id"
-            class="attraction-card card"
-          >
-            <div class="attraction-image">
-              <img :src="attraction.image" :alt="attraction.title" />
-              <div class="attraction-badge">인기</div>
+        <div class="destinations-grid">
+          <div class="destination-card">
+            <div class="destination-image">
+              <img
+                src="https://images.unsplash.com/photo-1540448051910-09cfadd5df61?q=80&w=2070&auto=format&fit=crop"
+                alt="서울"
+              />
+              <div class="destination-badge">서울</div>
             </div>
-            <div class="attraction-content">
-              <div class="attraction-location">{{ attraction.location }}</div>
-              <h3>{{ attraction.title }}</h3>
-              <p class="attraction-description">{{ attraction.description }}</p>
-              <div class="attraction-footer">
-                <button class="btn btn-primary btn-sm">자세히 보기</button>
-                <div class="attraction-rating">
+            <div class="destination-content">
+              <h3>경복궁</h3>
+              <p class="destination-description">
+                조선시대 대표적인 궁궐로, 아름다운 건축물과 정원을 감상할 수 있습니다.
+              </p>
+              <div class="destination-meta">
+                <span class="rating">
                   <span class="star">★</span>
-                  <span>4.8</span>
-                </div>
+                  4.8
+                </span>
+                <span class="reviews">리뷰 1,245개</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="destination-card">
+            <div class="destination-image">
+              <img
+                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073&auto=format&fit=crop"
+                alt="부산"
+              />
+              <div class="destination-badge">부산</div>
+            </div>
+            <div class="destination-content">
+              <h3>해운대 해수욕장</h3>
+              <p class="destination-description">
+                한국에서 가장 유명한 해변 중 하나로, 아름다운 해안선과 다양한 즐길거리가 있습니다.
+              </p>
+              <div class="destination-meta">
+                <span class="rating">
+                  <span class="star">★</span>
+                  4.7
+                </span>
+                <span class="reviews">리뷰 2,130개</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="destination-card">
+            <div class="destination-image">
+              <img
+                src="https://images.unsplash.com/photo-1609138271261-a2c7e8636ff7?q=80&w=1974&auto=format&fit=crop"
+                alt="제주"
+              />
+              <div class="destination-badge">제주</div>
+            </div>
+            <div class="destination-content">
+              <h3>성산일출봉</h3>
+              <p class="destination-description">
+                유네스코 세계자연유산으로 등재된 화산 분화구로, 장엄한 일출 명소입니다.
+              </p>
+              <div class="destination-meta">
+                <span class="rating">
+                  <span class="star">★</span>
+                  4.9
+                </span>
+                <span class="reviews">리뷰 3,450개</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="view-all-container">
-          <button class="btn btn-outline">더 많은 명소 보기</button>
+        <div class="view-more-container">
+          <router-link to="/attractions" class="btn btn-primary">더 많은 명소 보기</router-link>
         </div>
       </div>
     </section>
 
     <!-- 여행 계획 섹션 -->
-    <section class="plan-section">
+    <section class="trip-planning">
       <div class="container">
-        <div class="plan-content">
+        <div class="planning-content">
           <h2 class="section-title">나만의 여행 계획 만들기</h2>
-          <p class="section-description">
-            MyTrip의 여행 계획 도구를 사용하여 완벽한 여행 일정을 만들어보세요. 원하는 명소를
-            선택하고, 경로를 최적화하고, 일정을 관리할 수 있습니다.
+          <p class="planning-description">
+            MyTrip과 함께 쉽고 편리하게 여행 일정을 계획하세요. 지도 기반 일정 관리, 예산 계산,
+            체크리스트 등 다양한 기능을 제공합니다.
           </p>
-          <ul class="plan-features">
-            <li>
-              <span class="feature-icon">✓</span>
-              <span>간편한 드래그 앤 드롭 인터페이스</span>
-            </li>
-            <li>
-              <span class="feature-icon">✓</span>
-              <span>최적의 경로 자동 계산</span>
-            </li>
-            <li>
-              <span class="feature-icon">✓</span>
-              <span>일정별 예산 관리</span>
-            </li>
-            <li>
-              <span class="feature-icon">✓</span>
-              <span>친구와 일정 공유</span>
-            </li>
-          </ul>
-          <button class="btn btn-primary">계획 만들기</button>
+          <div class="planning-buttons">
+            <router-link to="/plan" class="btn btn-primary">여행 계획 시작하기</router-link>
+            <router-link to="/guide" class="btn btn-outline">이용 가이드 보기</router-link>
+          </div>
         </div>
-        <div class="plan-image">
+        <div class="planning-image">
           <img
-            src="https://images.unsplash.com/photo-1499591934245-40b55745b905?q=80&w=2072&auto=format&fit=crop"
+            src="https://images.unsplash.com/photo-1617440168937-c6497888fea9?q=80&w=1974&auto=format&fit=crop"
             alt="여행 계획"
           />
         </div>
@@ -135,21 +180,21 @@
     </section>
 
     <!-- 여행 후기 섹션 -->
-    <section class="reviews-section">
+    <section class="travel-reviews">
       <div class="container">
-        <h2 class="section-title text-center">여행자들의 생생한 후기</h2>
+        <h2 class="section-title">여행자들의 생생한 이야기</h2>
         <p class="section-description text-center">
-          MyTrip 사용자들이 공유한 실제 여행 경험을 확인해보세요
+          다른 여행자들의 경험과 팁을 확인하고 나만의 여행 계획에 참고하세요
         </p>
 
-        <div class="reviews-grid">
-          <div v-for="review in latestReviews" :key="review.id" class="review-card card">
+        <div class="reviews-slider">
+          <div class="review-card">
             <div class="review-header">
-              <div class="review-user">
-                <img :src="review.userImage" :alt="review.userName" class="user-avatar" />
-                <div>
-                  <h4>{{ review.userName }}</h4>
-                  <p class="review-date">{{ review.date }}</p>
+              <div class="reviewer-profile">
+                <div class="reviewer-avatar">👤</div>
+                <div class="reviewer-info">
+                  <h4>김여행</h4>
+                  <p>서울 3박 4일 여행</p>
                 </div>
               </div>
               <div class="review-rating">
@@ -160,9 +205,11 @@
                 <span class="star">★</span>
               </div>
             </div>
-            <h3 class="review-title">{{ review.title }}</h3>
-            <p class="review-content">{{ review.content }}</p>
-            <div class="review-images">
+            <p class="review-content">
+              "MyTrip 덕분에 완벽한 여행 계획을 세울 수 있었어요. 지도 기반으로 동선을 최적화해서
+              시간을 효율적으로 사용할 수 있었습니다. 다음 여행에도 꼭 이용할 거예요!"
+            </p>
+            <div class="review-photos">
               <img
                 src="https://images.unsplash.com/photo-1540448051910-09cfadd5df61?q=80&w=2070&auto=format&fit=crop"
                 alt="여행 사진"
@@ -172,23 +219,39 @@
                 alt="여행 사진"
               />
             </div>
-            <button class="btn btn-outline btn-sm">전체 후기 읽기</button>
           </div>
         </div>
 
-        <div class="view-all-container">
-          <button class="btn btn-outline">모든 후기 보기</button>
+        <div class="view-more-container">
+          <router-link to="/board" class="btn btn-primary">더 많은 후기 보기</router-link>
         </div>
       </div>
     </section>
 
-    <!-- CTA 섹션 -->
-    <section class="cta-section">
+    <!-- 앱 다운로드 섹션 -->
+    <section class="app-download">
       <div class="container">
-        <div class="cta-content">
-          <h2>지금 바로 MyTrip과 함께 여행을 시작하세요</h2>
-          <p>무료로 가입하고 다양한 여행 서비스를 이용해보세요</p>
-          <button class="btn btn-primary btn-lg">회원가입</button>
+        <div class="download-content">
+          <h2 class="section-title">언제 어디서나 MyTrip과 함께하세요</h2>
+          <p class="download-description">
+            모바일 앱으로 오프라인에서도 여행 정보를 확인하고 일정을 관리할 수 있습니다.
+          </p>
+          <div class="download-buttons">
+            <a href="#" class="btn btn-dark">
+              <span class="app-icon">🍎</span>
+              App Store
+            </a>
+            <a href="#" class="btn btn-dark">
+              <span class="app-icon">🤖</span>
+              Google Play
+            </a>
+          </div>
+        </div>
+        <div class="download-image">
+          <img
+            src="https://images.unsplash.com/photo-1578500351865-d6c3706f46bc?q=80&w=2072&auto=format&fit=crop"
+            alt="모바일 앱"
+          />
         </div>
       </div>
     </section>
@@ -196,239 +259,208 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-
-// 홈페이지 데이터
-const popularAttractions = ref([
-  {
-    id: 1,
-    title: '제주 성산일출봉',
-    location: '제주특별자치도 서귀포시',
-    description: '유네스코 세계자연유산으로 등재된 제주의 대표 명소입니다.',
-    image:
-      'https://images.unsplash.com/photo-1609138271261-a2c7e8636ff7?q=80&w=1974&auto=format&fit=crop',
-  },
-  {
-    id: 2,
-    title: '경복궁',
-    location: '서울특별시 종로구',
-    description: '조선시대 대표적인 궁궐로, 아름다운 전통 건축물을 감상할 수 있습니다.',
-    image:
-      'https://images.unsplash.com/photo-1548115184-bc6544d06a58?q=80&w=2070&auto=format&fit=crop',
-  },
-  {
-    id: 3,
-    title: '해운대 해수욕장',
-    location: '부산광역시 해운대구',
-    description:
-      '한국에서 가장 유명한 해변 중 하나로, 아름다운 해안선과 다양한 즐길거리가 있습니다.',
-    image:
-      'https://images.unsplash.com/photo-1578500351865-d6c3706f46bc?q=80&w=2072&auto=format&fit=crop',
-  },
-  {
-    id: 4,
-    title: '남산 서울타워',
-    location: '서울특별시 용산구',
-    description: '서울의 상징적인 랜드마크로, 도시의 멋진 전망을 감상할 수 있습니다.',
-    image:
-      'https://images.unsplash.com/photo-1617440168937-c6497888fea9?q=80&w=1974&auto=format&fit=crop',
-  },
-])
-
-const latestReviews = ref([
-  {
-    id: 1,
-    title: '제주도 3박 4일 여행 후기',
-    content:
-      '제주도의 아름다운 자연과 맛있는 음식들을 즐기며 잊지 못할 추억을 만들었습니다. 특히 성산일출봉에서 본 일출은 정말 환상적이었어요!',
-    userName: '여행좋아',
-    userImage: 'https://randomuser.me/api/portraits/women/44.jpg',
-    date: '2025-05-10',
-  },
-  {
-    id: 2,
-    title: '부산 여행 추천 코스',
-    content:
-      '해운대와 광안리를 중심으로 부산의 명소들을 둘러보았습니다. 특히 야경이 정말 아름다웠고, 해산물 먹거리도 풍부해서 만족스러웠어요.',
-    userName: '바다사랑',
-    userImage: 'https://randomuser.me/api/portraits/men/32.jpg',
-    date: '2025-05-05',
-  },
-  {
-    id: 3,
-    title: '서울 당일치기 여행',
-    content:
-      '경복궁과 북촌한옥마을을 중심으로 서울의 전통과 현대가 공존하는 모습을 느낄 수 있었습니다. 하루만으로는 부족할 정도로 볼거리가 많았어요.',
-    userName: '도시탐험가',
-    userImage: 'https://randomuser.me/api/portraits/women/68.jpg',
-    date: '2025-04-28',
-  },
-])
+// 필요한 경우 여기에 스크립트 로직 추가
 </script>
 
 <style scoped>
+.home-page {
+  padding-bottom: 4rem;
+}
+
 /* 히어로 섹션 */
 .hero {
-  position: relative;
-  height: 80vh;
-  min-height: 600px;
-  background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2070&auto=format&fit=crop');
-  background-size: cover;
-  background-position: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
   color: white;
-  display: flex;
-  align-items: center;
+  padding: 5rem 0;
+  text-align: center;
+  margin-bottom: 4rem;
 }
 
-.hero-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.3));
-}
-
-.hero-container {
-  position: relative;
-  z-index: 1;
-}
-
-.hero-content {
-  max-width: 600px;
-}
-
-.hero-title {
-  font-size: 3.5rem;
+.main-title {
+  font-size: 3rem;
   margin-bottom: 1.5rem;
-  color: white;
-  line-height: 1.2;
+  font-weight: 700;
+  text-align: center;
 }
 
-.hero-subtitle {
-  font-size: 1.5rem;
+.hero-description {
+  font-size: 1.2rem;
   margin-bottom: 2.5rem;
   color: rgba(255, 255, 255, 0.9);
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 1rem;
-}
-
-.btn-light {
-  border-color: white;
-  color: white;
-}
-
-.btn-light:hover {
-  background-color: white;
-  color: var(--primary);
-}
-
-.btn-lg {
-  padding: 0.8rem 2rem;
-  font-size: 1.1rem;
-}
-
-.btn-sm {
-  padding: 0.4rem 0.8rem;
-  font-size: 0.9rem;
-}
-
-/* 서비스 소개 섹션 */
-.services {
-  padding: 5rem 0;
-  background-color: white;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .text-center {
   text-align: center;
+  width: 100%;
+  display: block;
 }
 
-.services-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2rem;
-  margin-top: 3rem;
+.search-container {
+  max-width: 700px;
+  margin: 0 auto;
 }
 
-.service-card {
-  text-align: center;
-  padding: 2rem;
-  border-radius: 12px;
+.search-box {
+  display: flex;
   background-color: white;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s ease;
+  border-radius: 50px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
-.service-card:hover {
+.search-input {
+  flex: 1;
+  padding: 1.2rem 2rem;
+  border: none;
+  font-size: 1.1rem;
+}
+
+.search-input:focus {
+  outline: none;
+}
+
+.search-button {
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  padding: 1.2rem 2.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+}
+
+.search-button:hover {
+  background-color: var(--accent-dark);
+}
+
+.search-icon {
+  margin-right: 0.5rem;
+}
+
+/* 서비스 특징 섹션 */
+.features {
+  padding: 4rem 0;
+  background-color: var(--background);
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+}
+
+.feature-card {
+  background-color: white;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
   transform: translateY(-10px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
 }
 
-.service-icon {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 1.5rem;
+.feature-icon {
+  width: 100px;
+  height: 100px;
+  background-color: var(--primary-bg);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--primary-bg);
-  border-radius: 50%;
+  margin: 0 auto 1.5rem;
+  overflow: hidden;
 }
 
-.service-icon img {
-  width: 40px;
-  height: 40px;
+.feature-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.service-card h3 {
+.feature-title {
+  font-size: 1.5rem;
   margin-bottom: 1rem;
   color: var(--text-dark);
 }
 
-.service-card p {
+.feature-description {
   color: var(--text-medium);
+  line-height: 1.6;
 }
 
-/* 인기 명소 섹션 */
-.popular-attractions {
-  padding: 5rem 0;
-  background-color: var(--background);
+/* 인기 여행 명소 섹션 */
+.popular-destinations {
+  padding: 4rem 0;
 }
 
-.attractions-grid {
+.section-title {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  color: var(--text-dark);
+}
+
+.section-description {
+  font-size: 1.1rem;
+  margin-bottom: 3rem;
+  color: var(--text-medium);
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.destinations-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 2rem;
-  margin-top: 3rem;
+  margin-bottom: 3rem;
 }
 
-.attraction-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+.destination-card {
+  background-color: white;
+  border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
-.attraction-image {
-  position: relative;
+.destination-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+}
+
+.destination-image {
   height: 200px;
+  position: relative;
   overflow: hidden;
 }
 
-.attraction-image img {
+.destination-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
 }
 
-.attraction-card:hover .attraction-image img {
+.destination-card:hover .destination-image img {
   transform: scale(1.1);
 }
 
-.attraction-badge {
+.destination-badge {
   position: absolute;
   top: 1rem;
   right: 1rem;
@@ -440,266 +472,302 @@ const latestReviews = ref([
   font-weight: 500;
 }
 
-.attraction-content {
+.destination-content {
   padding: 1.5rem;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
 }
 
-.attraction-location {
-  color: var(--primary);
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
-  font-weight: 500;
+.destination-content h3 {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-dark);
 }
 
-.attraction-description {
-  margin-bottom: 1.5rem;
+.destination-description {
   color: var(--text-medium);
-  flex: 1;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
 }
 
-.attraction-footer {
+.destination-meta {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  color: var(--text-medium);
+  font-size: 0.9rem;
 }
 
-.attraction-rating {
+.rating {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--text-medium);
 }
 
 .star {
   color: var(--accent);
 }
 
-.view-all-container {
+.view-more-container {
   text-align: center;
-  margin-top: 3rem;
 }
 
 /* 여행 계획 섹션 */
-.plan-section {
-  padding: 5rem 0;
-  background-color: white;
+.trip-planning {
+  padding: 4rem 0;
+  background-color: var(--primary-bg);
 }
 
-.plan-section .container {
+.trip-planning .container {
   display: flex;
   align-items: center;
   gap: 4rem;
 }
 
-.plan-content {
+.planning-content {
   flex: 1;
 }
 
-.plan-features {
-  list-style: none;
-  margin: 2rem 0;
+.planning-content .section-title {
+  text-align: left;
+  margin-bottom: 1.5rem;
 }
 
-.plan-features li {
+.planning-description {
+  color: var(--text-medium);
+  margin-bottom: 2rem;
+  line-height: 1.8;
+  font-size: 1.1rem;
+}
+
+.planning-buttons {
   display: flex;
-  align-items: center;
-  margin-bottom: 1rem;
+  gap: 1rem;
 }
 
-.feature-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  background-color: var(--primary-bg);
-  color: var(--primary);
-  border-radius: 50%;
-  margin-right: 1rem;
-  font-weight: bold;
-}
-
-.plan-image {
+.planning-image {
   flex: 1;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 20px 40px var(--shadow);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
-.plan-image img {
+.planning-image img {
   width: 100%;
-  height: auto;
-  display: block;
-  transition: transform 0.5s ease;
-}
-
-.plan-image:hover img {
-  transform: scale(1.05);
+  height: 100%;
+  object-fit: cover;
 }
 
 /* 여행 후기 섹션 */
-.reviews-section {
-  padding: 5rem 0;
-  background-color: var(--background);
+.travel-reviews {
+  padding: 4rem 0;
 }
 
-.reviews-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 2rem;
-  margin-top: 3rem;
+.reviews-slider {
+  margin-bottom: 3rem;
 }
 
 .review-card {
+  background-color: white;
+  border-radius: 12px;
   padding: 2rem;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
 .review-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 1.5rem;
 }
 
-.review-user {
+.reviewer-profile {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.user-avatar {
+.reviewer-avatar {
   width: 50px;
   height: 50px;
+  background-color: var(--primary-bg);
   border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid white;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
 }
 
-.review-date {
-  font-size: 0.85rem;
+.reviewer-info h4 {
+  margin: 0;
+  color: var(--text-dark);
+}
+
+.reviewer-info p {
+  margin: 0;
   color: var(--text-medium);
+  font-size: 0.9rem;
 }
 
-.review-title {
-  margin-bottom: 1rem;
-  font-size: 1.3rem;
+.review-rating {
+  color: var(--accent);
 }
 
 .review-content {
-  margin-bottom: 1.5rem;
   color: var(--text-medium);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.review-photos {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.review-photos img {
+  width: 120px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* 앱 다운로드 섹션 */
+.app-download {
+  padding: 4rem 0;
+  background-color: var(--primary-bg);
+}
+
+.app-download .container {
+  display: flex;
+  align-items: center;
+  gap: 4rem;
+}
+
+.download-content {
   flex: 1;
 }
 
-.review-images {
-  display: flex;
-  gap: 0.5rem;
+.download-content .section-title {
+  text-align: left;
   margin-bottom: 1.5rem;
-  overflow-x: auto;
 }
 
-.review-images img {
-  width: 100px;
-  height: 70px;
-  object-fit: cover;
-  border-radius: 8px;
-  transition: transform 0.3s ease;
-}
-
-.review-images img:hover {
-  transform: scale(1.1);
-}
-
-/* CTA 섹션 */
-.cta-section {
-  padding: 5rem 0;
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: white;
-  text-align: center;
-}
-
-.cta-content h2 {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
-  color: white;
-}
-
-.cta-content p {
-  font-size: 1.2rem;
+.download-description {
+  color: var(--text-medium);
   margin-bottom: 2rem;
-  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.8;
+  font-size: 1.1rem;
 }
 
-.cta-content .btn {
-  background-color: white;
-  color: var(--primary);
-  border: none;
+.download-buttons {
+  display: flex;
+  gap: 1rem;
 }
 
-.cta-content .btn:hover {
-  background-color: rgba(255, 255, 255, 0.9);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+.app-icon {
+  margin-right: 0.5rem;
+}
+
+.download-image {
+  flex: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.download-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* 반응형 스타일 */
 @media (max-width: 992px) {
-  .hero-title {
-    font-size: 2.8rem;
-  }
-
-  .hero-subtitle {
-    font-size: 1.3rem;
-  }
-
-  .services-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .plan-section .container {
+  .trip-planning .container,
+  .app-download .container {
     flex-direction: column;
   }
 
-  .plan-content {
-    text-align: center;
+  .planning-content,
+  .download-content {
+    order: 1;
+  }
+
+  .planning-image,
+  .download-image {
+    order: 0;
     margin-bottom: 2rem;
   }
 
-  .plan-features li {
+  .planning-content .section-title,
+  .download-content .section-title {
+    text-align: center;
+  }
+
+  .planning-buttons,
+  .download-buttons {
     justify-content: center;
   }
 }
 
 @media (max-width: 768px) {
-  .hero {
-    height: 70vh;
+  .main-title {
+    font-size: 2.5rem;
   }
 
-  .hero-title {
-    font-size: 2.2rem;
+  .hero-description {
+    font-size: 1rem;
   }
 
-  .hero-subtitle {
-    font-size: 1.1rem;
+  .search-box {
+    flex-direction: column;
+    border-radius: 12px;
   }
 
-  .services-grid {
+  .search-input {
+    padding: 1rem;
+  }
+
+  .search-button {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 0;
+  }
+
+  .features-grid {
     grid-template-columns: 1fr;
   }
 
-  .reviews-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .cta-content h2 {
+  .section-title {
     font-size: 2rem;
+  }
+
+  .planning-buttons,
+  .download-buttons {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero {
+    padding: 3rem 0;
+  }
+
+  .main-title {
+    font-size: 2rem;
+  }
+
+  .destinations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .review-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .review-rating {
+    margin-top: 1rem;
   }
 }
 </style>

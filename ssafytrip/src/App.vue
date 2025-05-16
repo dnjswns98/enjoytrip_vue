@@ -14,13 +14,13 @@
       <!-- <HomePage /> -->
 
       <!-- 명소 탐색 페이지 -->
-      <AttractionsPage />
+      <!-- <AttractionsPage /> -->
 
       <!-- 여행 계획 페이지 -->
       <!-- <PlanCreatePage /> -->
 
       <!-- 게시판 페이지 -->
-      <!-- <BoardPage /> -->
+      <BoardPage />
 
       <!-- 로그인 페이지 -->
       <!-- <LoginPage /> -->
@@ -46,8 +46,8 @@ import LoginPage from './components/pages/LoginPage.vue'
 import RegisterPage from './components/pages/RegisterPage.vue'
 
 // 인증 상태
-const isLoggedIn = ref(false)
-const currentUser = ref(null)
+const isLoggedIn = false
+const currentUser = null
 
 // 인증 관련 메서드
 const login = (user) => {
@@ -63,12 +63,12 @@ const logout = () => {
 }
 
 // 인증 상태를 provide로 제공
-const auth = {
+const auth = ref({
   isLoggedIn,
   currentUser,
   login,
   logout,
-}
+})
 
 provide('auth', auth)
 
