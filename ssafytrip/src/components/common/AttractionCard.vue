@@ -1,0 +1,189 @@
+<template>
+  <div class="attraction-card card" @click="$emit('view-detail', attraction.no)">
+    <div class="attraction-image">
+      <img :src="attraction.first_image1 || defaultImage" :alt="attraction.title" />
+      <div class="attraction-type-badge">
+        {{ typeName }}
+      </div>
+    </div>
+    <div class="attraction-content">
+      <div class="attraction-location">
+        <span class="location-icon">📍</span>
+        {{ locationName }}
+      </div>
+      <h3>{{ attraction.title }}</h3>
+      <p class="attraction-description">
+        {{ truncatedDescription }}
+      </p>
+      <div class="attraction-footer">
+        <button @click.stop="$emit('view-detail', attraction.no)" class="btn btn-primary btn-sm">
+          자세히 보기
+        </button>
+        <div class="attraction-rating">
+          <span class="star">★</span>
+          <span>{{ attraction.rating || '4.8' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, defineProps, defineEmits } from 'vue'
+
+const props = defineProps({
+  attraction: {
+    type: Object,
+    required: true,
+  },
+  contentTypes: {
+    type: Array,
+    default: () => [],
+  },
+  sidos: {
+    type: Array,
+    default: () => [],
+  },
+  guguns: {
+    type: Array,
+    default: () => [],
+  },
+  maxDescriptionLength: {
+    type: Number,
+    default: 100,
+  },
+})
+
+defineEmits(['view-detail'])
+
+const defaultImage = '/placeholder.svg?height=200&width=300'
+
+const typeName = computed(() => {
+  const type = props.contentTypes.find(
+    (t) => t.content_type_id === props.attraction.content_type_id,
+  )
+  return type ? type.content_type_name : '기타'
+})
+
+const locationName = computed(() => {
+  const sido = props.sidos.find((s) => s.sido_code === props.attraction.area_code)
+  const gugun = props.guguns.find((g) => g.gugun_code === props.attraction.si_gun_gu_code)
+
+  if (sido && gugun) {
+    return `${sido.sido_name} ${gugun.gugun_name}`
+  } else if (sido) {
+    return sido.sido_name
+  }
+  return '위치 정보 없음'
+})
+
+const truncatedDescription = computed(() => {
+  if (!props.attraction.overview) return '설명 정보가 없습니다.'
+  return props.attraction.overview.length > props.maxDescriptionLength
+    ? props.attraction.overview.substring(0, props.maxDescriptionLength) + '...'
+    : props.attraction.overview
+})
+</script>
+
+<style scoped>
+.attraction-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.attraction-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 30px var(--shadow);
+}
+
+.attraction-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.attraction-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.attraction-card:hover .attraction-image img {
+  transform: scale(1.1);
+}
+
+.attraction-type-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background-color: var(--primary);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.attraction-content {
+  padding: 1.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.attraction-location {
+  display: flex;
+  align-items: center;
+  color: var(--primary);
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.location-icon {
+  margin-right: 0.5rem;
+}
+
+.attraction-content h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-dark);
+}
+
+.attraction-description {
+  margin-bottom: 1.5rem;
+  color: var(--text-medium);
+  flex: 1;
+  line-height: 1.6;
+}
+
+.attraction-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.attraction-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-medium);
+}
+
+.star {
+  color: var(--accent);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+</style>

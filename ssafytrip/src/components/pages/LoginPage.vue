@@ -1,9 +1,6 @@
 <template>
   <div class="login-page">
-    <AuthCard 
-      title="로그인" 
-      subtitle="MyTrip에 오신 것을 환영합니다"
-    >
+    <AuthCard title="로그인" subtitle="MyTrip에 오신 것을 환영합니다">
       <form @submit.prevent="handleLogin" class="auth-form">
         <IconInput
           id="email"
@@ -27,12 +24,7 @@
 
         <div class="form-options">
           <div class="remember-me">
-            <input
-              type="checkbox"
-              id="remember"
-              v-model="rememberMe"
-              class="checkbox-styled"
-            />
+            <input type="checkbox" id="remember" v-model="rememberMe" class="checkbox-styled" />
             <label for="remember">로그인 상태 유지</label>
           </div>
           <router-link to="/forgot-password" class="forgot-password"> 비밀번호 찾기 </router-link>
@@ -64,14 +56,14 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthCard from '../auth/AuthCard.vue'
 import IconInput from '../auth/IconInput.vue'
 import SocialLoginButtons from '../auth/SocialLoginButtons.vue'
+import { useUserStore } from '@/store/user'
 
 const router = useRouter()
-const auth = inject('auth')
 
 // 상태 관리
 const loginEmail = ref('')
@@ -79,29 +71,23 @@ const loginPassword = ref('')
 const rememberMe = ref(false)
 const loginLoading = ref(false)
 
+const userStore = useUserStore()
+const user = ref({
+  email: loginEmail,
+  password: loginPassword,
+})
+
 // 메서드
 const handleLogin = async () => {
   loginLoading.value = true
 
   try {
     // 실제 구현에서는 API 호출
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    // 더미 사용자 데이터 (실제로는 API 응답)
-    const user = {
-      uid: 1,
-      email: loginEmail.value,
-      name: '홍길동',
-      nickname: '여행자',
-      role: 'GENERAL',
-    }
-
-    // 로그인 상태 업데이트
-    auth.login(user)
+    await userStore.login(user.value)
 
     // 로그인 성공 메시지
     alert('로그인에 성공했습니다!')
-    
+
     // 홈페이지로 이동
     router.push('/')
   } catch (error) {

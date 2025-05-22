@@ -6,28 +6,6 @@
     <!-- 메인 콘텐츠 -->
     <main class="main-content">
       <router-view />
-      <!-- 
-        원하는 페이지만 주석 해제하여 사용하세요.
-        한 번에 하나의 페이지만 주석 해제하는 것이 좋습니다.
-      -->
-
-      <!-- 홈페이지 -->
-      <!-- <HomePage /> -->
-
-      <!-- 명소 탐색 페이지 -->
-      <!-- <AttractionsPage /> -->
-
-      <!-- 여행 계획 페이지 -->
-      <!-- <PlanCreatePage /> -->
-
-      <!-- 게시판 페이지 -->
-      <!-- <BoardPage /> -->
-
-      <!-- 로그인 페이지 -->
-      <!-- <LoginPage /> -->
-
-      <!-- 회원가입 페이지 -->
-      <!-- <RegisterPage /> -->
     </main>
 
     <!-- 푸터 컴포넌트 -->
@@ -39,12 +17,6 @@
 import { ref, provide, onMounted } from 'vue'
 import TheHeader from './components/layout/TheHeader.vue'
 import TheFooter from './components/layout/TheFooter.vue'
-import HomePage from './components/pages/HomePage.vue'
-import AttractionsPage from './components/pages/AttractionsPage.vue'
-import PlanCreatePage from './components/pages/PlanCreatePage.vue'
-import BoardPage from './components/pages/BoardPage.vue'
-import LoginPage from './components/pages/LoginPage.vue'
-import RegisterPage from './components/pages/RegisterPage.vue'
 
 // 인증 상태
 const isLoggedIn = false

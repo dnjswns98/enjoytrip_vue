@@ -9,67 +9,12 @@
 
     <div class="container">
       <!-- 검색 및 필터 섹션 -->
-      <div class="search-section card">
-        <div class="search-filters">
-          <div class="filter-group">
-            <label for="sido">지역</label>
-            <select
-              id="sido"
-              v-model="filters.sidoCode"
-              @change="onSidoChange"
-              class="select-styled"
-            >
-              <option value="">전체 지역</option>
-              <option v-for="sido in sidos" :key="sido.sido_code" :value="sido.sido_code">
-                {{ sido.sido_name }}
-              </option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="gugun">세부 지역</label>
-            <select
-              id="gugun"
-              v-model="filters.gugunCode"
-              :disabled="!filters.sidoCode"
-              class="select-styled"
-            >
-              <option value="">전체</option>
-              <option v-for="gugun in guguns" :key="gugun.gugun_code" :value="gugun.gugun_code">
-                {{ gugun.gugun_name }}
-              </option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="contentType">유형</label>
-            <select id="contentType" v-model="filters.contentTypeId" class="select-styled">
-              <option value="">전체 유형</option>
-              <option
-                v-for="type in contentTypes"
-                :key="type.content_type_id"
-                :value="type.content_type_id"
-              >
-                {{ type.content_type_name }}
-              </option>
-            </select>
-          </div>
-        </div>
-
-        <div class="search-box">
-          <input
-            type="text"
-            v-model="searchKeyword"
-            placeholder="명소 이름 검색..."
-            @keyup.enter="searchAttractions"
-            class="input-styled"
-          />
-          <button class="btn btn-primary" @click="searchAttractions">
-            <span class="search-icon">🔍</span>
-            검색
-          </button>
-        </div>
-      </div>
+      <SearchFilter
+        v-model="filters"
+        :filters="filterOptions"
+        searchPlaceholder="명소 이름 검색..."
+        @search="searchAttractions"
+      />
 
       <!-- 지도 및 목록 뷰 토글 -->
       <div class="view-toggle">
@@ -91,74 +36,29 @@
 
       <!-- 명소 목록 -->
       <div v-if="viewMode === 'list'" class="attractions-list">
-        <div v-if="loading" class="loading">
-          <div class="spinner"></div>
-          <p>명소 정보를 불러오는 중...</p>
-        </div>
+        <LoadingState v-if="loading" message="명소 정보를 불러오는 중..." />
 
-        <div v-else-if="attractions.length === 0" class="no-results">
-          <div class="no-results-icon">🔍</div>
-          <p>검색 결과가 없습니다.</p>
-          <p class="no-results-sub">다른 검색어나 필터를 사용해보세요.</p>
-        </div>
+        <EmptyState v-else-if="attractions.length === 0" />
 
         <div v-else class="attractions-grid">
-          <div v-for="attraction in attractions" :key="attraction.no" class="attraction-card card">
-            <div class="attraction-image">
-              <img :src="attraction.first_image1" :alt="attraction.title" />
-              <div class="attraction-type-badge">
-                {{ getContentTypeName(attraction.content_type_id) }}
-              </div>
-            </div>
-            <div class="attraction-content">
-              <div class="attraction-location">
-                <span class="location-icon">📍</span>
-                {{ getLocationName(attraction.area_code, attraction.si_gun_gu_code) }}
-              </div>
-              <h3>{{ attraction.title }}</h3>
-              <p class="attraction-description">
-                {{ truncateText(attraction.overview, 100) }}
-              </p>
-              <div class="attraction-footer">
-                <button @click="viewAttractionDetail(attraction.no)" class="btn btn-primary btn-sm">
-                  자세히 보기
-                </button>
-                <div class="attraction-rating">
-                  <span class="star">★</span>
-                  <span>4.8</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <AttractionCard
+            v-for="attraction in attractions"
+            :key="attraction.no"
+            :attraction="attraction"
+            :content-types="contentTypes"
+            :sidos="sidos"
+            :guguns="guguns"
+            @view-detail="viewAttractionDetail"
+          />
         </div>
 
         <!-- 페이지네이션 -->
-        <div class="pagination">
-          <button
-            :disabled="currentPage === 1"
-            @click="changePage(currentPage - 1)"
-            class="btn btn-outline pagination-btn"
-          >
-            &laquo; 이전
-          </button>
-          <div class="pagination-numbers">
-            <button
-              v-for="page in paginationRange"
-              :key="page"
-              @click="changePage(page)"
-              :class="['pagination-number', currentPage === page ? 'active' : '']"
-            >
-              {{ page }}
-            </button>
-          </div>
-          <button
-            :disabled="currentPage === totalPages"
-            @click="changePage(currentPage + 1)"
-            class="btn btn-outline pagination-btn"
-          >
-            다음 &raquo;
-          </button>
-        </div>
+        <Pagination
+          v-if="attractions.length > 0"
+          :current-page="currentPage"
+          :total-pages="totalPages"
+          @page-change="changePage"
+        />
       </div>
 
       <!-- 지도 뷰 -->
@@ -170,17 +70,22 @@
         <div class="map-sidebar">
           <h3>검색 결과</h3>
           <div class="map-search">
-            <input type="text" placeholder="지도에서 검색..." class="input-styled" />
+            <input
+              type="text"
+              v-model="mapSearchKeyword"
+              placeholder="지도에서 검색..."
+              class="input-styled"
+              @keyup.enter="searchInMap"
+            />
           </div>
 
-          <div v-if="loading" class="loading">
-            <div class="spinner"></div>
-            <p>명소 정보를 불러오는 중...</p>
-          </div>
+          <LoadingState v-if="loading" message="명소 정보를 불러오는 중..." />
 
-          <div v-else-if="attractions.length === 0" class="no-results">
-            <p>검색 결과가 없습니다.</p>
-          </div>
+          <EmptyState
+            v-else-if="attractions.length === 0"
+            message="검색 결과가 없습니다."
+            :sub-message="null"
+          />
 
           <div v-else class="map-list">
             <div
@@ -191,14 +96,17 @@
               :class="{ selected: selectedAttraction?.no === attraction.no }"
             >
               <div class="map-item-image">
-                <img :src="attraction.first_image1" :alt="attraction.title" />
+                <img
+                  :src="attraction.first_image1 || '/placeholder.svg?height=80&width=80'"
+                  :alt="attraction.title"
+                />
               </div>
               <div class="map-item-content">
                 <h4>{{ attraction.title }}</h4>
                 <p>{{ getLocationName(attraction.area_code, attraction.si_gun_gu_code) }}</p>
                 <div class="map-item-rating">
                   <span class="star">★</span>
-                  <span>4.8</span>
+                  <span>{{ attraction.rating || '4.8' }}</span>
                 </div>
               </div>
             </div>
@@ -212,6 +120,11 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import TheMap from '../map/TheMap.vue'
+import SearchFilter from '../common/SearchFilter.vue'
+import AttractionCard from '../common/AttractionCard.vue'
+import Pagination from '../common/Pagination.vue'
+import LoadingState from '../common/LoadingState.vue'
+import EmptyState from '../common/EmptyState.vue'
 
 // 상태 관리
 const attractions = ref([])
@@ -232,34 +145,55 @@ const contentTypes = ref([
 ])
 const loading = ref(false)
 const viewMode = ref('list')
-const searchKeyword = ref('')
 const currentPage = ref(1)
 const itemsPerPage = 12
 const totalItems = ref(0)
 const selectedAttraction = ref(null)
+const mapSearchKeyword = ref('')
 
 const filters = reactive({
   sidoCode: '',
   gugunCode: '',
   contentTypeId: '',
+  keyword: '',
 })
+
+// 필터 옵션 설정
+const filterOptions = computed(() => [
+  {
+    id: 'sido',
+    name: 'sidoCode',
+    label: '지역',
+    options: sidos.value,
+    optionValue: 'sido_code',
+    optionLabel: 'sido_name',
+    placeholder: '전체 지역',
+    onChange: onSidoChange,
+  },
+  {
+    id: 'gugun',
+    name: 'gugunCode',
+    label: '세부 지역',
+    options: guguns.value,
+    optionValue: 'gugun_code',
+    optionLabel: 'gugun_name',
+    placeholder: '전체',
+    disabled: !filters.sidoCode,
+  },
+  {
+    id: 'contentType',
+    name: 'contentTypeId',
+    label: '유형',
+    options: contentTypes.value,
+    optionValue: 'content_type_id',
+    optionLabel: 'content_type_name',
+    placeholder: '전체 유형',
+  },
+])
 
 // 계산된 속성
 const totalPages = computed(() => {
   return Math.ceil(totalItems.value / itemsPerPage)
-})
-
-const paginationRange = computed(() => {
-  const range = []
-  const maxVisiblePages = 5
-  const startPage = Math.max(1, currentPage.value - Math.floor(maxVisiblePages / 2))
-  const endPage = Math.min(totalPages.value, startPage + maxVisiblePages - 1)
-
-  for (let i = startPage; i <= endPage; i++) {
-    range.push(i)
-  }
-
-  return range
 })
 
 // 메서드
@@ -274,6 +208,11 @@ const searchAttractions = () => {
     totalItems.value = 50 // 예시 값
     loading.value = false
   }, 800)
+}
+
+const searchInMap = () => {
+  filters.keyword = mapSearchKeyword.value
+  searchAttractions()
 }
 
 const onSidoChange = () => {
@@ -321,16 +260,6 @@ const getLocationName = (areaCode, siGunGuCode) => {
     return sido.sido_name
   }
   return '위치 정보 없음'
-}
-
-const getContentTypeName = (contentTypeId) => {
-  const type = contentTypes.value.find((t) => t.content_type_id === contentTypeId)
-  return type ? type.content_type_name : '기타'
-}
-
-const truncateText = (text, maxLength) => {
-  if (!text) return '설명 정보가 없습니다.'
-  return text.length > maxLength ? text.substring(0, maxLength) + '...' : text
 }
 
 // 더미 데이터 생성 (실제 구현에서는 제거)
@@ -391,83 +320,6 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.9);
 }
 
-.search-section {
-  padding: 2rem;
-  margin-bottom: 2rem;
-  background-color: white;
-}
-
-.search-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.filter-group {
-  flex: 1;
-  min-width: 200px;
-}
-
-.filter-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: var(--text-dark);
-}
-
-.select-styled {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background-color: white;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232C3E50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 1rem;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-.select-styled:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-light);
-  outline: none;
-}
-
-.input-styled {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-.input-styled:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-light);
-  outline: none;
-}
-
-.search-box {
-  display: flex;
-  gap: 1rem;
-}
-
-.search-box .btn {
-  min-width: 100px;
-  white-space: nowrap;
-}
-
-.search-icon {
-  margin-right: 0.5rem;
-}
-
 .view-toggle {
   display: flex;
   gap: 1rem;
@@ -486,134 +338,14 @@ onMounted(() => {
   margin-bottom: 2rem;
 }
 
-.attraction-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-}
-
-.attraction-card:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 15px 30px var(--shadow);
-}
-
-.attraction-image {
-  position: relative;
-  height: 200px;
-  overflow: hidden;
-}
-
-.attraction-image img {
+.input-styled {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.attraction-card:hover .attraction-image img {
-  transform: scale(1.1);
-}
-
-.attraction-type-badge {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background-color: var(--primary);
-  color: white;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.attraction-content {
-  padding: 1.5rem;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.attraction-location {
-  display: flex;
-  align-items: center;
-  color: var(--primary);
-  margin-bottom: 0.75rem;
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.location-icon {
-  margin-right: 0.5rem;
-}
-
-.attraction-description {
-  margin-bottom: 1.5rem;
-  color: var(--text-medium);
-  flex: 1;
-  line-height: 1.6;
-}
-
-.attraction-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.attraction-rating {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text-medium);
-}
-
-.star {
-  color: var(--accent);
-}
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 3rem;
-}
-
-.pagination-btn {
-  padding: 0.5rem 1rem;
-}
-
-.pagination-numbers {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.pagination-number {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
+  padding: 0.75rem;
   border: 1px solid var(--border);
-  background-color: white;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.pagination-number:hover {
-  background-color: var(--primary-bg);
-  border-color: var(--primary);
-}
-
-.pagination-number.active {
-  background-color: var(--primary);
-  color: white;
-  border-color: var(--primary);
+  border-radius: 8px;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .map-view {
@@ -631,28 +363,6 @@ onMounted(() => {
   border-radius: 12px;
   overflow: hidden;
   position: relative;
-}
-
-.map-placeholder {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  color: var(--text-medium);
-}
-
-.map-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
-.map-note {
-  font-size: 0.9rem;
-  margin-top: 1rem;
-  max-width: 300px;
-  text-align: center;
-  color: var(--text-medium);
 }
 
 .map-sidebar {
@@ -736,46 +446,8 @@ onMounted(() => {
   font-size: 0.9rem;
 }
 
-.loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 4rem 0;
-}
-
-.spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid rgba(0, 0, 0, 0.1);
-  border-radius: 50%;
-  border-top-color: var(--primary);
-  animation: spin 1s ease-in-out infinite;
-  margin-bottom: 1.5rem;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.no-results {
-  text-align: center;
-  padding: 4rem 0;
-  color: var(--text-medium);
-}
-
-.no-results-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  opacity: 0.5;
-}
-
-.no-results-sub {
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
-  color: var(--text-medium);
+.star {
+  color: var(--accent);
 }
 
 @media (max-width: 992px) {
@@ -804,23 +476,6 @@ onMounted(() => {
 
   .page-description {
     font-size: 1rem;
-  }
-
-  .search-filters {
-    flex-direction: column;
-  }
-
-  .filter-group {
-    width: 100%;
-  }
-
-  .search-box {
-    flex-direction: column;
-  }
-
-  .search-box button {
-    margin-top: 1rem;
-    width: 100%;
   }
 
   .view-toggle {
