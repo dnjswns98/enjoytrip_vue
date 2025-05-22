@@ -9,12 +9,11 @@
           type="email"
           v-model="registerForm.email"
           placeholder="이메일 주소를 입력하세요"
-          @input="checkEmail"
+          @change="checkEmail"
           :class="{ 'is-valid': canUse === 'true', 'is-invalid': canUse === 'false' }"
           required
         />
         <p v-if="canUse === 'false'" class="form-hint error">이미 사용중인 email입니다.</p>
-
 
         <div class="form-group">
           <label for="register-password">비밀번호</label>
@@ -181,7 +180,6 @@ const checkEmail = async () => {
   }
 }
 
-
 const handleRegister = async () => {
   // 비밀번호 확인
   if (registerForm.password !== registerForm.confirmPassword) {
@@ -276,7 +274,6 @@ const handleRegister = async () => {
   font-weight: 500;
   margin-bottom: 10px;
 }
-
 
 .form-agreements {
   margin-bottom: 1.5rem;
