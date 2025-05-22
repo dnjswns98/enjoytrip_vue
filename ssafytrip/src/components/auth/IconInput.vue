@@ -1,7 +1,25 @@
 <template>
   <div class="form-group">
     <label :for="id">{{ label }}</label>
-    <div class="input-with-icon">
+
+    <!-- 성별 select -->
+    <div v-if="type === 'select'" class="input-with-icon">
+      <span class="input-icon">{{ icon }}</span>
+      <select
+        :id="id"
+        :value="modelValue"
+        @change="$emit('update:modelValue', $event.target.value)"
+        class="input-styled"
+        :required="required"
+      >
+        <option value="" disabled selected>성별을 선택하세요</option>
+        <option value="0">남</option>
+        <option value="1">여</option>
+      </select>
+    </div>
+
+    <!-- 일반 input -->
+    <div v-else class="input-with-icon">
       <span class="input-icon">{{ icon }}</span>
       <input
         :type="type"
@@ -17,39 +35,15 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue'
-
 defineProps({
-  id: {
-    type: String,
-    required: true,
-  },
-  label: {
-    type: String,
-    required: true,
-  },
-  icon: {
-    type: String,
-    required: true,
-  },
-  type: {
-    type: String,
-    default: 'text',
-  },
-  modelValue: {
-    type: String,
-    default: '',
-  },
-  placeholder: {
-    type: String,
-    default: '',
-  },
-  required: {
-    type: Boolean,
-    default: false,
-  },
+  id: String,
+  label: String,
+  icon: String,
+  type: { type: String, default: 'text' },
+  modelValue: String,
+  placeholder: String,
+  required: Boolean,
 })
-
 defineEmits(['update:modelValue'])
 </script>
 
@@ -57,26 +51,23 @@ defineEmits(['update:modelValue'])
 .form-group {
   margin-bottom: 1.5rem;
 }
-
 .form-group label {
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 500;
   color: var(--text-dark);
 }
-
 .input-with-icon {
   position: relative;
 }
-
 .input-icon {
   position: absolute;
   left: 1rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-medium);
+  font-size: 1.1rem;
 }
-
 .input-styled {
   width: 100%;
   padding: 0.75rem;
@@ -84,8 +75,8 @@ defineEmits(['update:modelValue'])
   border: 1px solid var(--border);
   border-radius: 8px;
   transition: all 0.3s ease;
+  appearance: none;
 }
-
 .input-styled:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-light);

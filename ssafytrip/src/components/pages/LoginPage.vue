@@ -25,7 +25,7 @@
         <div class="form-options">
           <div class="remember-me">
             <input type="checkbox" id="remember" v-model="rememberMe" class="checkbox-styled" />
-            <label for="remember">로그인 상태 유지</label>
+            <label for="remember">로그인 유지</label>
           </div>
           <router-link to="/forgot-password" class="forgot-password"> 비밀번호 찾기 </router-link>
         </div>
@@ -66,9 +66,9 @@ import { useUserStore } from '@/store/user'
 const router = useRouter()
 
 // 상태 관리
-const loginEmail = ref('')
 const loginPassword = ref('')
-const rememberMe = ref(false)
+const rememberMe = ref(localStorage.getItem('email') ? true : false)
+const loginEmail = ref(rememberMe.value ? localStorage.getItem('email') : '')
 const loginLoading = ref(false)
 
 const userStore = useUserStore()
@@ -95,6 +95,12 @@ const handleLogin = async () => {
     alert('로그인에 실패했습니다. 이메일과 비밀번호를 확인해주세요.')
   } finally {
     loginLoading.value = false
+  }
+  console.log(rememberMe.value)
+  if (rememberMe.value) {
+    localStorage.setItem('email', user.value.email)
+  } else {
+    localStorage.removeItem('email')
   }
 }
 

@@ -34,21 +34,24 @@ export const useUserStore = defineStore(
     const logout = async () => {
       // TODO: 02-2. logout 처리해보자.
       //  목적은 refresh token 전송. 이미 access token은 만료되었을 수도 있으므로 검증은 패스
-      try {
-        _tokens.value.accessToken = null // 토큰 검증은 통과
-        await userAi({
-          url: '/api/auth/logout',
-          method: 'post',
-          headers: {
-            'Refresh-Token': _tokens.value.refreshToken,
-          },
-        })
-      } finally {
-        _loginUser.value = {}
-        _isLoggedIn.value = false
-        _tokens.value = {}
-        router.push({ name: 'Home' })
-      }
+      //   try {
+      //     _tokens.value.accessToken = null // 토큰 검증은 통과
+      //     await userAi({
+      //       url: '/api/auth/logout',
+      //       method: 'post',
+      //       headers: {
+      //         'Refresh-Token': _tokens.value.refreshToken,
+      //       },
+      //     })
+      //   } finally {
+      //     _loginUser.value = {}
+      //     _isLoggedIn.value = false
+      //     _tokens.value = {}
+      //     router.push({ name: 'Home' })
+      //   }
+      _tokens.value = {}
+      _isLoggedIn.value = false
+      _loginUser.value = {}
     }
 
     // TODO: 01-1. _tokens를 선언하고 getter를 제공하자.

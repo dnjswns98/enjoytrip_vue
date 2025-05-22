@@ -3,26 +3,6 @@
     <AuthCard title="회원가입" subtitle="MyTrip에 가입하고 여행의 즐거움을 경험하세요">
       <form @submit.prevent="handleRegister" class="auth-form">
         <IconInput
-          id="name"
-          label="이름"
-          icon="👤"
-          type="text"
-          v-model="registerForm.name"
-          placeholder="이름을 입력하세요"
-          required
-        />
-
-        <IconInput
-          id="nickname"
-          label="닉네임"
-          icon="🏷️"
-          type="text"
-          v-model="registerForm.nickname"
-          placeholder="닉네임을 입력하세요"
-          required
-        />
-
-        <IconInput
           id="register-email"
           label="이메일"
           icon="✉️"
@@ -55,6 +35,56 @@
           type="password"
           v-model="registerForm.confirmPassword"
           placeholder="비밀번호를 다시 입력하세요"
+          required
+        />
+        <p v-if="passwordMatchError" class="form-hint error">비밀번호가 일치하지 않습니다.</p>
+
+        <IconInput
+          id="name"
+          label="이름"
+          icon="👤"
+          type="text"
+          v-model="registerForm.name"
+          placeholder="이름을 입력하세요"
+          required
+        />
+
+        <IconInput
+          id="nickname"
+          label="닉네임"
+          icon="🏷️"
+          type="text"
+          v-model="registerForm.nickname"
+          placeholder="닉네임을 입력하세요"
+          required
+        />
+
+        <IconInput
+          id="phone"
+          label="전화번호"
+          icon="📞"
+          type="text"
+          v-model="registerForm.phone"
+          placeholder="-를 붙여서 입력해주세요"
+          required
+        />
+
+        <IconInput
+          id="gender"
+          label="성별"
+          icon="🎎"
+          type="select"
+          v-model="registerForm.gender"
+          required
+        />
+
+        <IconInput
+          id="birthdate"
+          label="생년월일"
+          icon="📅"
+          type="date"
+          v-model="registerForm.birthdate"
+          placeholder="생년월일을 선택하세요"
           required
         />
 
@@ -117,6 +147,9 @@ const registerForm = reactive({
   email: '',
   password: '',
   confirmPassword: '',
+  phone: '',
+  gender: '',
+  birthdate: '',
   termsAgreed: false,
   privacyAgreed: false,
   marketingAgreed: false,

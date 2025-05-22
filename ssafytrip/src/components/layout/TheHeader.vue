@@ -13,13 +13,13 @@
             <li><router-link to="/attractions">명소 탐색</router-link></li>
             <li><router-link to="/plan-create">여행 계획</router-link></li>
             <li><router-link to="/board">게시판</router-link></li>
-            <li><router-link to="/community">커뮤니티</router-link></li>
+            <li><router-link to="/notice">공지사항</router-link></li>
           </ul>
         </nav>
 
         <div class="auth-buttons">
           <template v-if="isLoggedIn">
-            <span class="user-greeting">안녕하세요, {{ user.nickname }}님</span>
+            <span class="user-greeting">안녕하세요, {{ user.name }}님</span>
             <div class="dropdown">
               <button class="btn btn-outline dropdown-toggle" @click="toggleDropdown">
                 <span class="user-icon">👤</span>
@@ -87,23 +87,21 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
+import { useUserStore } from '@/store/user'
+const userStore = useUserStore()
+
+const isLoggedIn = ref(userStore.isLoggedIn)
+const user = ref(userStore.loginUser)
+
+console.log(user)
 
 // 상태 관리
 const isDropdownOpen = ref(false)
 const isMobileMenuOpen = ref(false)
 
-// 로그인 상태 확인 (실제 구현에서는 상태 관리 라이브러리나 컴포지션 API 사용)
-const isLoggedIn = ref(false)
-const user = ref({
-  nickname: '여행자',
-  email: 'user@example.com',
-})
-
 // 컴포넌트 마운트 시 로그인 상태 확인
 onMounted(() => {
-  checkLoginStatus()
-
   // 모바일 메뉴가 열려있을 때 스크롤 방지
   watchMobileMenuState()
 
@@ -114,22 +112,13 @@ onMounted(() => {
   document.addEventListener('click', handleOutsideClick)
 })
 
-// 로그인 상태 확인 (실제 구현에서는 API 호출 또는 localStorage 확인)
-const checkLoginStatus = () => {
-  const storedUser = localStorage.getItem('user')
-  if (storedUser) {
-    try {
-      const parsedUser = JSON.parse(storedUser)
-      user.value = parsedUser
-      isLoggedIn.value = true
-    } catch (error) {
-      console.error('사용자 정보 파싱 오류:', error)
-      isLoggedIn.value = false
-    }
-  } else {
-    isLoggedIn.value = false
-  }
-}
+watch(
+  () => userStore.isLoggedIn,
+  () => {
+    isLoggedIn.value = userStore.isLoggedIn
+    user.value = userStore.loginUser
+  },
+)
 
 // 드롭다운 토글
 const toggleDropdown = (event) => {
@@ -163,11 +152,7 @@ const logoutAndClose = () => {
 
 // 로그아웃
 const logout = () => {
-  // 실제 구현에서는 API 호출 및 상태 관리 라이브러리 업데이트
-  localStorage.removeItem('user')
-  isLoggedIn.value = false
-  user.value = {}
-  isDropdownOpen.value = false
+  userStore.logout()
 }
 
 // 화면 크기 변경 시 모바일 메뉴 닫기

@@ -22,6 +22,16 @@ const routes = [
     name: 'Privacy',
     component: () => import('@/components/pages/PrivacyPage.vue'),
   },
+  {
+    path: '/mypage',
+    name: 'MyPage',
+    component: () => import('@/components/pages/MyPage.vue'),
+  },
+  {
+    path: '/edit-profile',
+    name: 'EditProfile',
+    component: () => import('@/components/pages/EditProfileInfo.vue'),
+  },
 ]
 
 const router = createRouter({
