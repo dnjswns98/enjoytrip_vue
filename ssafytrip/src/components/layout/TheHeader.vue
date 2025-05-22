@@ -11,8 +11,8 @@
         <nav class="nav-desktop">
           <ul class="nav-links">
             <li><router-link to="/attractions">명소 탐색</router-link></li>
-            <li><router-link to="/plan">여행 계획</router-link></li>
-            <li><router-link to="/board">여행 후기</router-link></li>
+            <li><router-link to="/plan-create">여행 계획</router-link></li>
+            <li><router-link to="/board">게시판</router-link></li>
             <li><router-link to="/community">커뮤니티</router-link></li>
           </ul>
         </nav>
@@ -52,7 +52,7 @@
         <nav class="nav-mobile">
           <ul class="mobile-nav-links">
             <li><router-link to="/attractions" @click="closeMobileMenu">명소 탐색</router-link></li>
-            <li><router-link to="/plan" @click="closeMobileMenu">여행 계획</router-link></li>
+            <li><router-link to="/plan-create" @click="closeMobileMenu">여행 계획</router-link></li>
             <li><router-link to="/board" @click="closeMobileMenu">여행 후기</router-link></li>
             <li><router-link to="/community" @click="closeMobileMenu">커뮤니티</router-link></li>
           </ul>

@@ -5,6 +5,7 @@
 
     <!-- 메인 콘텐츠 -->
     <main class="main-content">
+      <router-view />
       <!-- 
         원하는 페이지만 주석 해제하여 사용하세요.
         한 번에 하나의 페이지만 주석 해제하는 것이 좋습니다.
@@ -20,7 +21,7 @@
       <!-- <PlanCreatePage /> -->
 
       <!-- 게시판 페이지 -->
-      <BoardPage />
+      <!-- <BoardPage /> -->
 
       <!-- 로그인 페이지 -->
       <!-- <LoginPage /> -->

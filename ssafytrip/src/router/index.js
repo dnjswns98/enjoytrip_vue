@@ -1,0 +1,32 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+import HomePage from '@/components/pages/HomePage.vue'
+import LoginPage from '@/components/pages/LoginPage.vue'
+import RegisterPage from '@/components/pages/RegisterPage.vue'
+import BoardPage from '@/components/pages/BoardPage.vue'
+import AttractionsPage from '@/components/pages/AttractionsPage.vue'
+import PlanCreatePage from '@/components/pages/PlanCreatePage.vue'
+import ForgotPasswordPage from '@/components/pages/ForgotPasswordPage.vue'
+
+const routes = [
+  { path: '/', name: 'Home', component: HomePage },
+  { path: '/login', name: 'Login', component: LoginPage },
+  { path: '/register', name: 'Register', component: RegisterPage },
+  { path: '/board', name: 'Board', component: BoardPage },
+  { path: '/attractions', name: 'Attractions', component: AttractionsPage },
+  { path: '/plan-create', name: 'PlanCreate', component: PlanCreatePage },
+  { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPasswordPage },
+  { path: '/terms', name: 'Terms', component: () => import('@/components/pages/TermsPage.vue') },
+  {
+    path: '/privacy',
+    name: 'Privacy',
+    component: () => import('@/components/pages/PrivacyPage.vue'),
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+export default router

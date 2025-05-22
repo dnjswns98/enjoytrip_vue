@@ -64,9 +64,7 @@
   </footer>
 </template>
 
-<script setup>
-// 필요한 로직이 있다면 여기에 추가
-</script>
+<script setup></script>
 
 <style scoped>
 .footer {
