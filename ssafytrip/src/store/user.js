@@ -37,7 +37,7 @@ export const useUserStore = defineStore(
       //   try {
       //     _tokens.value.accessToken = null // 토큰 검증은 통과
       //     await userAi({
-      //       url: '/api/auth/logout',
+      //       url: '/auth/logout',
       //       method: 'post',
       //       headers: {
       //         'Refresh-Token': _tokens.value.refreshToken,

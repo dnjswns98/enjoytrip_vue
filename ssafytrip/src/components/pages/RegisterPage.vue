@@ -9,8 +9,12 @@
           type="email"
           v-model="registerForm.email"
           placeholder="이메일 주소를 입력하세요"
+          @input="checkEmail"
+          :class="{ 'is-valid': canUse === 'true', 'is-invalid': canUse === 'false' }"
           required
         />
+        <p v-if="canUse === 'false'" class="form-hint error">이미 사용중인 email입니다.</p>
+
 
         <div class="form-group">
           <label for="register-password">비밀번호</label>
@@ -37,7 +41,6 @@
           placeholder="비밀번호를 다시 입력하세요"
           required
         />
-        <p v-if="passwordMatchError" class="form-hint error">비밀번호가 일치하지 않습니다.</p>
 
         <IconInput
           id="name"
@@ -156,7 +159,29 @@ const registerForm = reactive({
 })
 const registerLoading = ref(false)
 
-// 메서드
+const error = ref('') // error 관리
+const canUse = ref('') // email 중복 관리 '', 'true', 'false' 3가지 값이 필요!
+
+import { userAiNoAuth } from '@/axios'
+const checkEmail = async () => {
+  try {
+    const response = await userAiNoAuth({
+      url: '/user/checkEmail',
+      method: 'get',
+      params: { email: registerForm.email },
+    })
+    console.log('API 응답:', response)
+    console.log('응답 데이터:', response.data)
+    canUse.value = response.data.canUse + ''
+  } catch (e) {
+    const message = e.response.data.error
+    if (message.includes('Duplicate entry')) {
+      error.value = '이메일이 중복되었습니다.'
+    }
+  }
+}
+
+
 const handleRegister = async () => {
   // 비밀번호 확인
   if (registerForm.password !== registerForm.confirmPassword) {
@@ -245,6 +270,13 @@ const handleRegister = async () => {
   font-size: 0.85rem;
   color: var(--text-medium);
 }
+
+.error {
+  color: var(--error);
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
 
 .form-agreements {
   margin-bottom: 1.5rem;

@@ -25,7 +25,7 @@
         :type="type"
         :id="id"
         :value="modelValue"
-        @input="$emit('update:modelValue', $event.target.value)"
+        @input="handleInput"
         :placeholder="placeholder"
         class="input-styled"
         :required="required"
@@ -44,7 +44,12 @@ defineProps({
   placeholder: String,
   required: Boolean,
 })
-defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'input']) // 'input' 추가
+
+const handleInput = (event) => {
+  emit('update:modelValue', event.target.value)
+  emit('input', event) // 이게 꼭 필요!
+}
 </script>
 
 <style scoped>
