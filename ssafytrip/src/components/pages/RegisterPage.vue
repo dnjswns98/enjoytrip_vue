@@ -76,8 +76,10 @@
           type="text"
           v-model="registerForm.phone"
           placeholder="-를 붙여서 입력해주세요"
+          @change="validatePhone"
           required
         />
+        <p v-if="!isValidPhone" class="form-hint error">전화번호 형식이 다릅니다.</p>
 
         <IconInput
           id="gender"
@@ -204,6 +206,16 @@ const checkNickName = async () => {
     if (message.includes('Duplicate entry')) {
       error.value = '닉네임이 중복되었습니다.'
     }
+  }
+}
+
+const isValidPhone = ref(true)
+const validatePhone = () => {
+  const phoneRegex = /^01[016789]-\d{3,4}-\d{4}$/
+  if (!phoneRegex.test(registerForm.phone)) {
+    isValidPhone.value = false
+  } else {
+    isValidPhone.value = true
   }
 }
 
