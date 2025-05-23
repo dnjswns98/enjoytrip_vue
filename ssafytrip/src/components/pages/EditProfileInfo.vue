@@ -208,19 +208,11 @@ const loadUserData = () => {
   // 실제 구현에서는 API 호출
   // 여기서는 더미 데이터 사용
   const userData = {
-    name: '김여행',
-    nickname: '여행자',
-    phone: '010-1234-5678',
-    gender: 'male',
-    birthdate: '1990-05-15',
-  }
-
-  // 생년월일 파싱
-  if (userData.birthdate) {
-    const [year, month, day] = userData.birthdate.split('-')
-    formData.value.birthYear = parseInt(year)
-    formData.value.birthMonth = parseInt(month)
-    formData.value.birthDay = parseInt(day)
+    name: '',
+    nickname: '',
+    phone: '',
+    gender: '',
+    birthdate: '',
   }
 
   // 나머지 데이터 설정

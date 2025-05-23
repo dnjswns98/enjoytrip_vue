@@ -226,8 +226,8 @@ const validatePasswordMatch = () => {
 
 const handleRegister = async () => {
   // 비밀번호 확인
-  if (registerForm.password !== registerForm.confirmPassword) {
-    alert('비밀번호가 일치하지 않습니다.')
+  if (!passwordMatch.value) {
+    alert('비밀번호가 다릅니다.')
     return
   }
 
@@ -235,6 +235,18 @@ const handleRegister = async () => {
   const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/
   if (!passwordRegex.test(registerForm.password)) {
     alert('비밀번호는 8자 이상, 영문, 숫자, 특수문자를 포함해야 합니다.')
+    return
+  }
+
+  // 닉네임 확인
+  if (canUseNickName.value === 'false') {
+    alert('이미 사용중인 닉네임입니다.')
+    return
+  }
+
+  // 전화번호 유효성 검사
+  if (!isValidPhone.value) {
+    alert('전화번호 형식이 다릅니다.')
     return
   }
 
