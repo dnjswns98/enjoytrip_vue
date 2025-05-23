@@ -38,8 +38,10 @@
           type="password"
           v-model="registerForm.confirmPassword"
           placeholder="비밀번호를 다시 입력하세요"
+          @change="validatePasswordMatch"
           required
         />
+        <p v-if="!passwordMatch" class="form-hint error">비밀번호가 다릅니다.</p>
 
         <IconInput
           id="name"
@@ -169,8 +171,8 @@ const checkEmail = async () => {
       method: 'get',
       params: { email: registerForm.email },
     })
-    console.log('API 응답:', response)
-    console.log('응답 데이터:', response.data)
+    // console.log('API 응답:', response)
+    // console.log('응답 데이터:', response.data)
     canUse.value = response.data.canUse + ''
   } catch (e) {
     const message = e.response.data.error
@@ -178,6 +180,11 @@ const checkEmail = async () => {
       error.value = '이메일이 중복되었습니다.'
     }
   }
+}
+
+const passwordMatch = ref(true)
+const validatePasswordMatch = () => {
+  passwordMatch.value = registerForm.password === registerForm.confirmPassword
 }
 
 const handleRegister = async () => {
@@ -196,12 +203,29 @@ const handleRegister = async () => {
 
   registerLoading.value = true
 
-  try {
-    // 실제 구현에서는 API 호출
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+  console.log(registerForm.value)
 
-    // 회원가입 성공 메시지
-    alert('회원가입에 성공했습니다! 로그인 페이지로 이동합니다.')
+  try {
+    await userAiNoAuth({
+      url: '/api/v1/users',
+      method: 'post',
+      data: {
+        email: registerForm.email,
+        password: registerForm.password,
+        name: registerForm.name,
+        gender: Number(registerForm.gender),
+        birthDate: registerForm.birthdate,
+        phone: registerForm.phone,
+        nickName: registerForm.nickname,
+      },
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+    alert('회원 가입 되었습니다. 로그인 후 사용하세요.')
+
+    registerForm.value = {}
+    canUse.value = ''
 
     // 로그인 페이지로 이동
     router.push('/login')
