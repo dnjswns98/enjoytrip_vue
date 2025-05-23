@@ -2,7 +2,7 @@
   <div class="board-page">
     <div class="page-header">
       <div class="container">
-        <h1 class="page-title">여행 후기</h1>
+        <h1 class="page-title">게시판</h1>
         <p class="page-description">
           다른 여행자들의 경험을 확인하고 나만의 여행 이야기를 공유해보세요
         </p>

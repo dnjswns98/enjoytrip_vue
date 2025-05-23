@@ -26,7 +26,13 @@ export const useUserStore = defineStore(
       _tokens.value = response.data.data
       _isLoggedIn.value = true
       const decoded = jwtDecode(_tokens.value.accessToken)
-      _loginUser.value = { name: decoded.name, email: decoded.email, role: decoded.role }
+      _loginUser.value = {
+        name: decoded.name,
+        email: decoded.email,
+        role: decoded.role,
+        nickName: decoded.nickName,
+        uid: decoded.uid,
+      }
       console.log(_loginUser.value)
       resetTokenTime()
     }
@@ -52,6 +58,7 @@ export const useUserStore = defineStore(
       _tokens.value = {}
       _isLoggedIn.value = false
       _loginUser.value = {}
+      router.replace('/')
     }
 
     // TODO: 01-1. _tokens를 선언하고 getter를 제공하자.

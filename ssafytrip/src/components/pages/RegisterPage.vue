@@ -10,10 +10,10 @@
           v-model="registerForm.email"
           placeholder="이메일 주소를 입력하세요"
           @change="checkEmail"
-          :class="{ 'is-valid': canUse === 'true', 'is-invalid': canUse === 'false' }"
+          :class="{ 'is-valid': canUseEmail === 'true', 'is-invalid': canUseEmail === 'false' }"
           required
         />
-        <p v-if="canUse === 'false'" class="form-hint error">이미 사용중인 email입니다.</p>
+        <p v-if="canUseEmail === 'false'" class="form-hint error">이미 사용중인 email입니다.</p>
 
         <div class="form-group">
           <label for="register-password">비밀번호</label>
@@ -58,10 +58,16 @@
           label="닉네임"
           icon="🏷️"
           type="text"
-          v-model="registerForm.nickname"
+          v-model="registerForm.nickName"
           placeholder="닉네임을 입력하세요"
+          @change="checkNickName"
+          :class="{
+            'is-valid': canUseNickName === 'true',
+            'is-invalid': canUseNickName === 'false',
+          }"
           required
         />
+        <p v-if="canUseNickName === 'false'" class="form-hint error">이미 사용중인 닉네임입니다.</p>
 
         <IconInput
           id="phone"
@@ -147,7 +153,7 @@ const router = useRouter()
 // 상태 관리
 const registerForm = reactive({
   name: '',
-  nickname: '',
+  nickName: '',
   email: '',
   password: '',
   confirmPassword: '',
@@ -161,7 +167,8 @@ const registerForm = reactive({
 const registerLoading = ref(false)
 
 const error = ref('') // error 관리
-const canUse = ref('') // email 중복 관리 '', 'true', 'false' 3가지 값이 필요!
+const canUseEmail = ref('') // email 중복 관리 '', 'true', 'false' 3가지 값이 필요!
+const canUseNickName = ref('')
 
 import { userAiNoAuth } from '@/axios'
 const checkEmail = async () => {
@@ -173,11 +180,29 @@ const checkEmail = async () => {
     })
     // console.log('API 응답:', response)
     // console.log('응답 데이터:', response.data)
-    canUse.value = response.data.canUse + ''
+    canUseEmail.value = response.data.canUseEmail + ''
   } catch (e) {
     const message = e.response.data.error
     if (message.includes('Duplicate entry')) {
       error.value = '이메일이 중복되었습니다.'
+    }
+  }
+}
+
+const checkNickName = async () => {
+  try {
+    const response = await userAiNoAuth({
+      url: '/user/checkNickName',
+      method: 'get',
+      params: { nickName: registerForm.nickName },
+    })
+    // console.log('API 응답:', response)
+    // console.log('응답 데이터:', response.data)
+    canUseNickName.value = response.data.canUseNickName + ''
+  } catch (e) {
+    const message = e.response.data.error
+    if (message.includes('Duplicate entry')) {
+      error.value = '닉네임이 중복되었습니다.'
     }
   }
 }
@@ -225,10 +250,10 @@ const handleRegister = async () => {
     alert('회원 가입 되었습니다. 로그인 후 사용하세요.')
 
     registerForm.value = {}
-    canUse.value = ''
+    canUseEmail.value = ''
 
     // 로그인 페이지로 이동
-    router.push('/login')
+    router.replace('/login')
   } catch (error) {
     console.error('회원가입 실패:', error)
     alert('회원가입에 실패했습니다. 다시 시도해주세요.')

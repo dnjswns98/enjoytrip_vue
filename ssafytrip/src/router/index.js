@@ -7,12 +7,14 @@ import BoardPage from '@/components/pages/BoardPage.vue'
 import AttractionsPage from '@/components/pages/AttractionsPage.vue'
 import PlanCreatePage from '@/components/pages/PlanCreatePage.vue'
 import ForgotPasswordPage from '@/components/pages/ForgotPasswordPage.vue'
+import NoticePage from '@/components/pages/NoticePage.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: HomePage },
   { path: '/login', name: 'Login', component: LoginPage },
   { path: '/register', name: 'Register', component: RegisterPage },
   { path: '/board', name: 'Board', component: BoardPage },
+  { path: '/notice', name: 'Notice', component: NoticePage },
   { path: '/attractions', name: 'Attractions', component: AttractionsPage },
   { path: '/plan-create', name: 'PlanCreate', component: PlanCreatePage },
   { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPasswordPage },
@@ -31,6 +33,11 @@ const routes = [
     path: '/edit-profile',
     name: 'EditProfile',
     component: () => import('@/components/pages/EditProfileInfo.vue'),
+  },
+  {
+    path: '/delete-account',
+    name: 'DeleteAccount',
+    component: () => import('@/components/pages/DeleteAccountPage.vue'),
   },
 ]
 

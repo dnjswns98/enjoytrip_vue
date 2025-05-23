@@ -137,17 +137,19 @@
           </div>
 
           <div class="info-section">
-            <h4 class="info-subtitle">이메일 변경</h4>
+            <h4 class="info-subtitle">비밀번호 변경</h4>
             <p>
-              이메일 주소 변경은 <a href="/mypage/email" class="info-link">이메일 설정</a>에서
+              비밀번호 변경은
+              <RouterLink to="/forgot-password" class="info-link">비밀번호 설정</RouterLink>에서
               가능합니다.
             </p>
           </div>
 
           <div class="info-section">
-            <h4 class="info-subtitle">비밀번호 변경</h4>
+            <h4 class="info-subtitle">계정 삭제</h4>
             <p>
-              비밀번호 변경은 <a href="/mypage/password" class="info-link">비밀번호 설정</a>에서
+              계정 삭제는
+              <RouterLink to="/delete-account" class="info-link">회원 탈퇴</RouterLink>에서
               가능합니다.
             </p>
           </div>
