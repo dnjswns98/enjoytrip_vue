@@ -64,11 +64,11 @@
               <label class="form-label">성별</label>
               <div class="radio-group">
                 <label class="radio-label">
-                  <input type="radio" name="gender" value="male" v-model="formData.gender" />
+                  <input type="radio" name="gender" value="0" v-model="formData.gender" />
                   <span class="radio-text">남성</span>
                 </label>
                 <label class="radio-label">
-                  <input type="radio" name="gender" value="female" v-model="formData.gender" />
+                  <input type="radio" name="gender" value="1" v-model="formData.gender" />
                   <span class="radio-text">여성</span>
                 </label>
               </div>
@@ -162,11 +162,15 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { userAi } from '@/axios'
+import { useUserStore } from '@/store/user'
+const { _loginUser, _tokens } = useUserStore()
 
 const router = useRouter()
 
 // 폼 데이터
 const formData = ref({
+  email: '',
   name: '',
   nickname: '',
   phone: '',
@@ -174,6 +178,7 @@ const formData = ref({
   birthYear: '',
   birthMonth: '',
   birthDay: '',
+  token: '',
 })
 
 // 오류 메시지
@@ -200,26 +205,42 @@ const years = computed(() => {
 // 컴포넌트 마운트 시 실행
 onMounted(() => {
   // 실제 구현에서는 API 호출로 사용자 데이터 로드
+  console.log('토큰:', _tokens.accessToken)
   loadUserData()
 })
 
-// 사용자 데이터 로드
-const loadUserData = () => {
-  // 실제 구현에서는 API 호출
-  // 여기서는 더미 데이터 사용
-  const userData = {
-    name: '',
-    nickname: '',
-    phone: '',
-    gender: '',
-    birthdate: '',
-  }
+const loadUserData = async () => {
+  try {
+    const response = await userAi({
+      url: `/api/v1/users/${_loginUser.email}`,
+      method: 'get',
+      headers: {
+        Authorization: `Bearer ${_tokens.accessToken}`,
+      },
+    })
 
-  // 나머지 데이터 설정
-  formData.value.name = userData.name
-  formData.value.nickname = userData.nickname
-  formData.value.phone = userData.phone
-  formData.value.gender = userData.gender
+    const user = response.data.data.result
+
+    // 생년월일 처리
+    if (user.birthDate) {
+      const [year, month, day] = user.birthDate.split('-')
+      formData.value.birthYear = Number(year)
+      formData.value.birthMonth = Number(month)
+      formData.value.birthDay = Number(day)
+    }
+
+    formData.value.email = user.email
+    formData.value.name = user.name
+    formData.value.nickname = user.nickName
+    formData.value.phone = user.phone
+    formData.value.gender = user.gender
+    formData.value.token = user.refresh
+
+    // console.log(formData.value)
+  } catch (err) {
+    console.error('회원 정보 로딩 실패:', err)
+    alert('회원 정보를 불러오는 데 실패했습니다.')
+  }
 }
 
 // 폼 유효성 검사
@@ -242,24 +263,17 @@ const validateForm = () => {
   if (!formData.value.nickname.trim()) {
     errors.value.nickname = '닉네임을 입력해주세요.'
     isValid = false
-  } else if (formData.value.nickname.length < 2) {
-    errors.value.nickname = '닉네임은 2자 이상이어야 합니다.'
-    isValid = false
   }
 
   // 전화번호 검사
-  const phoneRegex = /^01([0|1|6|7|8|9])-?([0-9]{3,4})-?([0-9]{4})$/
-  if (formData.value.phone && !phoneRegex.test(formData.value.phone)) {
+  const phoneRegex = /^01[016789]-\d{3,4}-\d{4}$/
+  if (!phoneRegex.test(formData.value.phone)) {
     errors.value.phone = '올바른 전화번호 형식이 아닙니다.'
     isValid = false
   }
 
   // 생년월일 검사
-  if (
-    (formData.value.birthYear && (!formData.value.birthMonth || !formData.value.birthDay)) ||
-    (formData.value.birthMonth && (!formData.value.birthYear || !formData.value.birthDay)) ||
-    (formData.value.birthDay && (!formData.value.birthYear || !formData.value.birthMonth))
-  ) {
+  if (!(formData.value.birthYear && formData.value.birthMonth && formData.value.birthDay)) {
     errors.value.birthdate = '생년월일을 모두 입력해주세요.'
     isValid = false
   }
@@ -290,25 +304,35 @@ const saveChanges = async () => {
     }
 
     // 저장할 데이터 준비
-    const dataToSave = {
+    const userToUpdate = {
+      email: formData.value.email,
       name: formData.value.name,
-      nickname: formData.value.nickname,
+      nickName: formData.value.nickname,
       phone: formData.value.phone,
       gender: formData.value.gender,
-      birthdate: birthdate,
+      birthDate: birthdate,
+      refresh: formData.value.token,
     }
 
     // 실제 구현에서는 API 호출
-    console.log('저장할 데이터:', dataToSave)
+    console.log('저장할 데이터:', userToUpdate)
 
-    // API 호출 시뮬레이션
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await userAi({
+      url: '/api/v1/users',
+      method: 'put',
+      headers: {
+        Authorization: `Bearer ${_tokens.accessToken}`,
+      },
+      data: userToUpdate,
+    })
+
+    console.log(formData.value)
 
     // 성공 메시지 표시
     alert('회원정보가 성공적으로 수정되었습니다.')
 
     // 마이페이지로 이동
-    router.push('/mypage')
+    router.replace('/mypage')
   } catch (error) {
     console.error('회원정보 수정 오류:', error)
     alert('회원정보 수정 중 오류가 발생했습니다. 다시 시도해주세요.')
