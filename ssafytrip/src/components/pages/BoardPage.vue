@@ -155,24 +155,6 @@ const filters = reactive({
   sort: 'latest',
 })
 
-// 계산된 속성
-const totalPages = computed(() => {
-  return Math.ceil(totalItems.value / itemsPerPage)
-})
-
-const paginationRange = computed(() => {
-  const range = []
-  const maxVisiblePages = 5
-  const startPage = Math.max(1, currentPage.value - Math.floor(maxVisiblePages / 2))
-  const endPage = Math.min(totalPages.value, startPage + maxVisiblePages - 1)
-
-  for (let i = startPage; i <= endPage; i++) {
-    range.push(i)
-  }
-
-  return range
-})
-
 // 메서드
 const searchPosts = () => {
   loading.value = true
@@ -185,11 +167,6 @@ const searchPosts = () => {
     totalItems.value = 50 // 예시 값
     loading.value = false
   }, 800)
-}
-
-const changePage = (page) => {
-  currentPage.value = page
-  searchPosts()
 }
 
 const viewPostDetail = (postId) => {
@@ -248,6 +225,33 @@ const generateDummyPosts = () => {
     }
   })
 }
+
+const totalPages = computed(() => {
+  return Math.ceil(totalItems.value / itemsPerPage)
+})
+
+const paginationRange = computed(() => {
+  const range = []
+  const maxVisiblePages = 5
+  const startPage = Math.max(1, currentPage.value - Math.floor(maxVisiblePages / 2))
+  const endPage = Math.min(totalPages.value, startPage + maxVisiblePages - 1)
+
+  for (let i = startPage; i <= endPage; i++) {
+    range.push(i)
+  }
+
+  return range
+})
+
+const changePage = (page) => {
+  currentPage.value = page
+}
+
+const pagedPosts = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage
+  const end = start + itemsPerPage
+  return posts.value.slice(start, end)
+})
 
 // 초기 데이터 로드
 onMounted(() => {
