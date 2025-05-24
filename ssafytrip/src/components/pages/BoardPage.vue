@@ -72,7 +72,7 @@
 
           <div class="board-items">
             <div
-              v-for="post in posts"
+              v-for="post in pagedPosts"
               :key="post.id"
               class="board-item"
               @click="viewPostDetail(post.id)"
@@ -86,12 +86,12 @@
                 <h3>{{ post.title }}</h3>
                 <div class="post-meta mobile-only">
                   <span>{{ post.author }}</span>
-                  <span>{{ formatDate(post.createdAt) }}</span>
+                  <span>{{ formatDate(post) }}</span>
                   <span>조회 {{ post.views }}</span>
                 </div>
               </div>
-              <div class="board-column author">{{ post.author }}</div>
-              <div class="board-column date">{{ formatDate(post.createdAt) }}</div>
+              <div class="board-column author">{{ post.userName }}</div>
+              <div class="board-column date">{{ formatDate(post) }}</div>
               <div class="board-column views">{{ post.views }}</div>
             </div>
           </div>
@@ -138,9 +138,13 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, inject } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { userAi } from '@/axios'
+import { useUserStore } from '@/store/user'
+import { useRouter } from 'vue-router'
 
-const auth = inject('auth')
+const router = useRouter()
+const { _isLoggedIn } = useUserStore()
 
 // 상태 관리
 const posts = ref([])
@@ -156,17 +160,22 @@ const filters = reactive({
 })
 
 // 메서드
-const searchPosts = () => {
+const searchPosts = async () => {
   loading.value = true
   currentPage.value = 1
 
-  // 실제 구현에서는 API 호출
-  setTimeout(() => {
-    // 더미 데이터 (실제로는 API 응답)
-    posts.value = generateDummyPosts()
-    totalItems.value = 50 // 예시 값
+  try {
+    const response = await userAi.get('/api/v1/boards')
+    console.log(response.data.data)
+
+    const result = response.data.data.result
+    posts.value = result
+    totalItems.value = result.length
+  } catch (e) {
+    console.error('게시글 목록 조회 실패:', e)
+  } finally {
     loading.value = false
-  }, 800)
+  }
 }
 
 const viewPostDetail = (postId) => {
@@ -175,7 +184,7 @@ const viewPostDetail = (postId) => {
 }
 
 const goToWritePage = () => {
-  if (!auth.isLoggedIn.value) {
+  if (!_isLoggedIn) {
     alert('로그인 후 이용 가능합니다.')
     return
   }
@@ -194,36 +203,15 @@ const getCategoryName = (category) => {
   return categories[category] || '기타'
 }
 
-const formatDate = (dateString) => {
-  const date = new Date(dateString)
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
+const formatDate = (post) => {
+  const create = new Date(post.createDateTime)
+  const modify = new Date(post.modifyDateTime)
+  const latest = modify > create ? modify : create
 
+  const year = latest.getFullYear()
+  const month = String(latest.getMonth() + 1).padStart(2, '0')
+  const day = String(latest.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
-}
-
-// 더미 데이터 생성 (실제 구현에서는 제거)
-const generateDummyPosts = () => {
-  const categories = ['review', 'question', 'free']
-  const authors = ['여행자', '산책러', '도시탐험가', '바다사랑', '등산가']
-
-  return Array.from({ length: itemsPerPage }, (_, i) => {
-    const randomCategory = categories[Math.floor(Math.random() * categories.length)]
-    const randomAuthor = authors[Math.floor(Math.random() * authors.length)]
-    const randomDate = new Date()
-    randomDate.setDate(randomDate.getDate() - Math.floor(Math.random() * 30))
-
-    return {
-      id: (currentPage.value - 1) * itemsPerPage + i + 1,
-      title: `${getCategoryName(randomCategory)} - 게시글 제목 ${(currentPage.value - 1) * itemsPerPage + i + 1}`,
-      content: '게시글 내용입니다...',
-      category: randomCategory,
-      author: randomAuthor,
-      createdAt: randomDate.toISOString(),
-      views: Math.floor(Math.random() * 1000) + 1,
-    }
-  })
 }
 
 const totalPages = computed(() => {
