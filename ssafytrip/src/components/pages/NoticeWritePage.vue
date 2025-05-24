@@ -40,9 +40,6 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { userAi } from '@/axios'
-import { useUserStore } from '@/store/user'
-
-const { _loginUser } = useUserStore()
 
 const router = useRouter()
 const title = ref('')
@@ -53,7 +50,6 @@ const submitNotice = async () => {
     const noticeData = {
       title: title.value,
       content: content.value,
-      userId: _loginUser.uid,
     }
     await userAi.post('/api/v1/notices', noticeData, {
       headers: {
