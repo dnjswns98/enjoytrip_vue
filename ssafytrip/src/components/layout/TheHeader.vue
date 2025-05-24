@@ -53,8 +53,8 @@
           <ul class="mobile-nav-links">
             <li><router-link to="/attractions" @click="closeMobileMenu">명소 탐색</router-link></li>
             <li><router-link to="/plan-create" @click="closeMobileMenu">여행 계획</router-link></li>
-            <li><router-link to="/board" @click="closeMobileMenu">여행 후기</router-link></li>
-            <li><router-link to="/community" @click="closeMobileMenu">커뮤니티</router-link></li>
+            <li><router-link to="/board" @click="closeMobileMenu">게시판</router-link></li>
+            <li><router-link to="/notice" @click="closeMobileMenu">공지사항</router-link></li>
           </ul>
 
           <div class="mobile-auth-buttons">

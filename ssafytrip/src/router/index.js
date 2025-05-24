@@ -39,6 +39,11 @@ const routes = [
     name: 'DeleteAccount',
     component: () => import('@/components/pages/DeleteAccountPage.vue'),
   },
+  {
+    path: '/notice-write',
+    name: 'NoticeWrite',
+    component: () => import('@/components/pages/NoticeWritePage.vue'),
+  },
 ]
 
 const router = createRouter({

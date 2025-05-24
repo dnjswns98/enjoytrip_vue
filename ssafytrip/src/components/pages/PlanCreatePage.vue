@@ -169,7 +169,7 @@
                     </div>
                     <div class="plan-item-image">
                       <img
-                        v-if="path.attraction.firstImage1"
+                        v-if="path.attraction && path.attraction.firstImage1"
                         :src="path.attraction.firstImage1"
                         :alt="path.attraction.title"
                       />
@@ -261,7 +261,40 @@ const loadPlanDetail = async (id) => {
 
     plan.title = planData.title
     plan.desc = planData.desc
-    plan.paths = planData.paths
+
+    plan.paths = await Promise.all(
+      planData.paths.map(async (p) => {
+        try {
+          const { data } = await userAi.get(`/api/v1/attractions/detail/${p.attractionsNo}`)
+          const detail = data.data.result
+          console.log(detail)
+
+          return {
+            ...p,
+            attraction: {
+              no: p.attractionsNo,
+              title: p.attractionsTitle,
+              firstImage1: detail.firstImage1,
+              firstImage2: detail.firstImage2,
+              addr1: detail.addr1,
+            },
+          }
+        } catch (e) {
+          console.warn(`명소 ${p.attractionsNo} 상세 조회 실패`, e)
+          return {
+            ...p,
+            attraction: {
+              no: p.attractionsNo,
+              title: p.attractionsTitle,
+              firstImage1: '',
+              firstImage2: '',
+              addr1: '',
+            },
+          }
+        }
+      }),
+    )
+
     currentPlanId.value = id
   } catch (e) {
     console.error('계획 불러오기 실패:', e)
@@ -308,6 +341,7 @@ const savePlan = async () => {
     attractionsTitle: p.attraction.title,
     desc: p.desc || '',
   }))
+  console.log('converted path:', convertedPaths)
 
   try {
     const payload = {
@@ -320,6 +354,7 @@ const savePlan = async () => {
     }
 
     await userAi.patch(`/api/v1/plans/me/${currentPlanId.value}`, payload)
+
     alert('여행 계획이 저장되었습니다!')
     fetchPlans()
   } catch (e) {
