@@ -196,13 +196,16 @@
               <div class="plan-map" v-if="plan.paths.length > 0">
                 <h3 class="section-subtitle">경로 미리보기</h3>
                 <div class="map-container">
-                  <div class="map-placeholder">
+                  <div v-if="!isMapReady" class="map-placeholder">
                     <div class="map-icon">🗺️</div>
                     <p>지도 로딩 중...</p>
-                    <p class="map-note">
-                      실제 구현 시 Kakao Maps 또는 Naver Maps API를 사용하여 경로를 표시합니다.
-                    </p>
                   </div>
+                  <TheMap
+                    :paths="plan.paths"
+                    :show-markers="true"
+                    :show-polyline="true"
+                    @expand="showModal = true"
+                  />
                 </div>
               </div>
 
@@ -222,13 +225,23 @@
       </div>
     </div>
   </div>
+
+  <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
+    <div class="modal-content">
+      <TheMap :paths="plan.paths" :show-markers="true" :show-polyline="true" />
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import TheMap from '@/components/map/TheMap.vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { userAi } from '@/axios'
 
 const isPlanActive = computed(() => currentPlanId.value !== null)
+
+const isMapReady = ref(false)
+const showModal = ref(false)
 
 onMounted(() => {
   loadSidos()
@@ -243,6 +256,19 @@ const plan = reactive({
   desc: '',
   paths: [],
 })
+
+watch(
+  () => plan.paths.length,
+  (newVal) => {
+    if (newVal > 0) {
+      isMapReady.value = false
+      // 300ms 후 지도가 DOM에 렌더링되었을 때 ready로 설정
+      setTimeout(() => {
+        isMapReady.value = true
+      }, 300)
+    }
+  },
+)
 
 const fetchPlans = async () => {
   try {
@@ -268,7 +294,7 @@ const loadPlanDetail = async (id) => {
           const { data } = await userAi.get(`/api/v1/attractions/detail/${p.attractionsNo}`)
           const detail = data.data.result
           console.log(detail)
-
+          console.log('📍', detail.title, detail.latitude, detail.longitude)
           return {
             ...p,
             attraction: {
@@ -277,6 +303,8 @@ const loadPlanDetail = async (id) => {
               firstImage1: detail.firstImage1,
               firstImage2: detail.firstImage2,
               addr1: detail.addr1,
+              latitude: detail.latitude,
+              longitude: detail.longitude,
             },
           }
         } catch (e) {
@@ -289,6 +317,8 @@ const loadPlanDetail = async (id) => {
               firstImage1: '',
               firstImage2: '',
               addr1: '',
+              latitude: '',
+              longitude: '',
             },
           }
         }
@@ -1022,5 +1052,26 @@ const resetPlan = () => {
     margin-top: 1rem;
     width: 100%;
   }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  width: 90%;
+  height: 80%;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
 }
 </style>
