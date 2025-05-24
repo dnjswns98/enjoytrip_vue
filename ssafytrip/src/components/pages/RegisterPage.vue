@@ -252,7 +252,9 @@ const handleRegister = async () => {
 
   registerLoading.value = true
 
-  console.log(registerForm.value)
+  console.log("regist : " + registerForm.email)
+  console.log("regist : " + registerForm.nickName)
+  
 
   try {
     await userAiNoAuth({
@@ -265,7 +267,7 @@ const handleRegister = async () => {
         gender: Number(registerForm.gender),
         birthDate: registerForm.birthdate,
         phone: registerForm.phone,
-        nickName: registerForm.nickname,
+        nickName: registerForm.nickName,
       },
       headers: {
         'Content-Type': 'application/json',

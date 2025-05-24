@@ -96,7 +96,7 @@ const handleLogin = async () => {
   } finally {
     loginLoading.value = false
   }
-  console.log(rememberMe.value)
+  // console.log(rememberMe.value)
   if (rememberMe.value) {
     localStorage.setItem('email', user.value.email)
   } else {

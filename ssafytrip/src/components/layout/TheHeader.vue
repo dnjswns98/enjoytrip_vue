@@ -94,7 +94,7 @@ const userStore = useUserStore()
 const isLoggedIn = ref(userStore.isLoggedIn)
 const user = ref(userStore.loginUser)
 
-console.log(user)
+// console.log(user)
 
 // 상태 관리
 const isDropdownOpen = ref(false)
