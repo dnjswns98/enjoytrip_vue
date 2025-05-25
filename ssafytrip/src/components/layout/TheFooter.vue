@@ -24,25 +24,29 @@
           <div class="footer-section">
             <h3>서비스</h3>
             <ul>
-              <li><a href="#">명소 탐색</a></li>
-              <li><a href="#">여행 계획</a></li>
-              <li><a href="#">여행 후기</a></li>
+              <li><RouterLink to="/attractions">명소 탐색</RouterLink></li>
+              <li><RouterLink to="/plan-create">여행 계획</RouterLink></li>
+              <li><RouterLink to="/board">여행 후기</RouterLink></li>
             </ul>
           </div>
           <div class="footer-section">
             <h3>고객지원</h3>
             <ul>
-              <li><a href="#">공지사항</a></li>
-              <li><a href="#">자주 묻는 질문</a></li>
-              <li><a href="#">문의하기</a></li>
+              <li><RouterLink to="/notice">공지사항</RouterLink></li>
+              <!-- 여기 없음 -->
+              <li><RouterLink to="/">자주 묻는 질문</RouterLink></li>
+              <li><RouterLink to="/">문의하기</RouterLink></li>
+              <!--  -->
             </ul>
           </div>
           <div class="footer-section">
             <h3>회사정보</h3>
             <ul>
-              <li><a href="#">회사 소개</a></li>
-              <li><a href="#">이용약관</a></li>
-              <li><a href="#">개인정보처리방침</a></li>
+              <ul>
+                <li><RouterLink to="/about">회사 소개</RouterLink></li>
+                <li><RouterLink to="/terms">이용약관</RouterLink></li>
+                <li><RouterLink to="/privacy">개인정보처리방침</RouterLink></li>
+              </ul>
             </ul>
           </div>
         </div>
