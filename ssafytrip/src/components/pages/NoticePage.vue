@@ -8,6 +8,25 @@
     </div>
 
     <div class="container">
+      <!-- 검색 섹션 -->
+      <div class="search-section card">
+        <div class="search-box">
+          <div class="input-with-icon">
+            <span class="input-icon">🔍</span>
+            <input
+              type="text"
+              v-model="searchKeyword"
+              placeholder="검색어를 입력하세요..."
+              @keyup.enter="searchPosts"
+              class="input-styled"
+            />
+          </div>
+          <button class="btn btn-primary" @click="searchPosts">검색</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
       <!-- 게시글 목록 -->
       <div class="notice-list card">
         <div v-if="loading" class="loading">
@@ -24,7 +43,7 @@
 
           <div class="notice-items">
             <div
-              v-for="post in pagedPosts"
+              v-for="post in posts"
               :key="post.id"
               class="notice-item"
               @click="viewPostDetail(post.id)"
@@ -97,28 +116,30 @@ const loading = ref(false)
 const currentPage = ref(1)
 const itemsPerPage = 10
 const totalItems = ref(0)
+const totalPages = ref(1)
+const searchKeyword = ref('')
 
 // 공지사항 목록 불러오기
 const fetchNotices = async () => {
   loading.value = true
   try {
-    const response = await userAi.get('/api/v1/notices')
+    const response = await userAi.get('/api/v1/notices', {
+      params: {
+        title: searchKeyword.value,
+        page: currentPage.value,
+      },
+    })
 
-    const result = response.data?.data?.result || []
-
+    const { result, totalCount, totalPages: serverTotalPages } = response.data.data
     posts.value = result
-    totalItems.value = result.length
+    totalItems.value = totalCount
+    totalPages.value = serverTotalPages
   } catch (error) {
     console.error('공지사항 목록을 불러오는 데 실패했습니다:', error)
   } finally {
     loading.value = false
   }
 }
-
-// 계산된 속성
-const totalPages = computed(() => {
-  return Math.ceil(totalItems.value / itemsPerPage)
-})
 
 const paginationRange = computed(() => {
   const range = []
@@ -133,15 +154,15 @@ const paginationRange = computed(() => {
   return range
 })
 
-const changePage = (page) => {
-  currentPage.value = page
+const searchPosts = () => {
+  currentPage.value = 1
+  fetchNotices()
 }
 
-const pagedPosts = computed(() => {
-  const start = (currentPage.value - 1) * itemsPerPage
-  const end = start + itemsPerPage
-  return posts.value.slice(start, end)
-})
+const changePage = (page) => {
+  currentPage.value = page
+  fetchNotices()
+}
 
 const viewPostDetail = (postId) => {
   // 실제 구현에서는 게시글 상세 페이지로 이동
@@ -170,6 +191,45 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.search-section {
+  padding: 2rem;
+  margin-bottom: 2rem;
+  background-color: white;
+}
+
+.search-box {
+  display: flex;
+  gap: 1rem;
+}
+
+.input-with-icon {
+  position: relative;
+  flex: 1;
+}
+
+.input-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-medium);
+}
+
+.input-styled {
+  width: 100%;
+  padding: 0.75rem;
+  padding-left: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.input-styled:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+  outline: none;
+}
+
 .notice-page {
   padding-bottom: 4rem;
 }
@@ -396,6 +456,16 @@ onMounted(() => {
 
   .post-meta.mobile-only {
     display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .search-box {
+    flex-direction: column;
+  }
+
+  .search-box button {
+    margin-top: 1rem;
   }
 }
 </style>
