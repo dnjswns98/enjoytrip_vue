@@ -188,7 +188,17 @@
                         class="item-memo input-styled"
                       />
                     </div>
-                    <button class="btn-remove" @click="removeFromPlan(index)">×</button>
+                    <div class="plan-item-buttons">
+                      <button class="btn-move" @click="moveUp(index)" v-if="index > 0">↑</button>
+                      <button class="btn-remove" @click="removeFromPlan(index)">×</button>
+                      <button
+                        class="btn-move"
+                        @click="moveDown(index)"
+                        v-if="index < plan.paths.length - 1"
+                      >
+                        ↓
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -492,6 +502,22 @@ const resetPlan = () => {
     plan.paths = []
   }
 }
+
+const moveUp = (index) => {
+  if (index > 0) {
+    const temp = plan.paths[index]
+    plan.paths.splice(index, 1)
+    plan.paths.splice(index - 1, 0, temp)
+  }
+}
+
+const moveDown = (index) => {
+  if (index < plan.paths.length - 1) {
+    const temp = plan.paths[index]
+    plan.paths.splice(index, 1)
+    plan.paths.splice(index + 1, 0, temp)
+  }
+}
 </script>
 
 <style scoped>
@@ -565,6 +591,7 @@ const resetPlan = () => {
 .plan-title {
   flex: 1;
 }
+.btn-move,
 .btn-remove {
   background: none;
   border: none;
@@ -1073,5 +1100,12 @@ const resetPlan = () => {
   border-radius: 10px;
   overflow: hidden;
   position: relative;
+}
+
+.plan-item-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 </style>
