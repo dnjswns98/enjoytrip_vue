@@ -211,10 +211,12 @@
                     <p>지도 로딩 중...</p>
                   </div>
                   <TheMap
-                    :paths="plan.paths"
+                    :paths="selectedAttractions"
                     :show-markers="true"
                     :show-polyline="true"
-                    @expand="showModal = true"
+                    :is-expanded="false"
+                    @expand="handleExpand"
+                    @click-marker="handleMarkerClick"
                   />
                 </div>
               </div>
@@ -234,12 +236,22 @@
         </transition>
       </div>
     </div>
-  </div>
 
-  <div v-if="showModal" class="modal-overlay" @click.self="showModal = false">
-    <div class="modal-content">
-      <TheMap :paths="plan.paths" :show-markers="true" :show-polyline="true" />
-    </div>
+    <Teleport to="body">
+      <div v-if="isExpanded" class="map-modal-overlay" @click.self="handleCloseExpand">
+        <div class="map-modal">
+          <TheMap
+            :paths="plan.paths"
+            :show-markers="true"
+            :show-polyline="true"
+            :is-expanded="true"
+            @expand="handleExpand"
+            @click-marker="handleMarkerClick"
+          />
+          <button class="close-btn" @click="handleCloseExpand">✖ 닫기</button>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -247,11 +259,28 @@
 import TheMap from '@/components/map/TheMap.vue'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { userAi } from '@/axios'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const isExpanded = ref(false)
+const isMapReady = ref(false)
+
+const handleExpand = () => {
+  isExpanded.value = true
+}
+
+const handleCloseExpand = () => {
+  isExpanded.value = false
+}
+
+const handleMarkerClick = (attraction) => {
+  console.log('이동')
+
+  // 경로 넣어야함
+  // router.push(`/attractions/${attraction.no}`)
+}
 
 const isPlanActive = computed(() => currentPlanId.value !== null)
-
-const isMapReady = ref(false)
-const showModal = ref(false)
 
 onMounted(() => {
   loadSidos()
@@ -1081,31 +1110,37 @@ const moveDown = (index) => {
   }
 }
 
-.modal-overlay {
+.map-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.6);
-  z-index: 999;
+  background-color: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 9999;
 }
-.modal-content {
-  width: 90%;
-  height: 80%;
-  background: white;
-  border-radius: 10px;
+.map-modal {
+  width: 90vw;
+  height: 90vh;
+  background-color: white;
+  border-radius: 8px;
   overflow: hidden;
   position: relative;
 }
-
-.plan-item-buttons {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: bold;
+  z-index: 10;
 }
 </style>

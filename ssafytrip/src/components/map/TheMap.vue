@@ -1,116 +1,156 @@
 <template>
   <div class="map-wrapper">
     <div id="map" class="map-container" ref="mapContainer"></div>
-    <button class="expand-btn" @click="emit('expand')">🔍 확대</button>
+    <button v-if="!isExpanded" class="expand-btn" @click="$emit('expand')">🔍 확대</button>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 
-const emit = defineEmits(['expand'])
+const emit = defineEmits(['expand', 'marker-click'])
 
 const props = defineProps({
-  paths: {
-    type: Array,
-    default: () => [],
-  },
-  showMarkers: {
-    type: Boolean,
-    default: false,
-  },
-  showPolyline: {
-    type: Boolean,
-    default: false,
-  },
+  paths: Array,
+  showMarkers: Boolean,
+  showPolyline: Boolean,
+  isExpanded: Boolean,
 })
 
-let markers = []
-let polyline = null
 const mapContainer = ref(null)
 let map = null
+let markers = []
+let polyline = null
+let infowindow = null
 
 onMounted(() => {
-  // 카카오맵 API가 로드되었는지 확인
   if (window.kakao && window.kakao.maps) {
     initMap()
-
-    // 윈도우 리사이즈 이벤트에 맵 리사이즈 함수 연결
     window.addEventListener('resize', handleResize)
   } else {
-    console.error('카카오맵 API가 로드되지 않았습니다.')
+    console.error('카카오맵 API 로드 실패')
   }
 })
 
 watch(
   () => props.paths,
-  () => {
-    if (props.showMarkers || props.showPolyline) drawPaths()
+  (newPaths) => {
+    if (!map || !Array.isArray(newPaths) || newPaths.length === 0) return
+    drawPaths()
   },
-  { deep: true },
+  { deep: true, immediate: true },
+)
+
+watch(
+  () => props.selectedAttraction,
+  () => {
+    if (props.selectedAttraction && map) {
+      const latlng = new kakao.maps.LatLng(
+        props.selectedAttraction.latitude,
+        props.selectedAttraction.longitude,
+      )
+
+      map.setCenter(latlng)
+      map.setLevel(3)
+    }
+  },
 )
 
 const initMap = () => {
-  map = new window.kakao.maps.Map(mapContainer.value, {
-    center: new window.kakao.maps.LatLng(36.1071567, 128.4162316),
+  map = new kakao.maps.Map(mapContainer.value, {
+    center: new kakao.maps.LatLng(36.1071567, 128.4162316),
     level: 3,
   })
+
   setTimeout(() => map.relayout(), 300)
+
+  // ✅ paths가 존재하면 첫 번째 명소 기준으로 초기 중심 설정
+  if (props.paths?.length > 0) {
+    const first = props.paths[0]?.attraction
+    if (first?.latitude && first?.longitude) {
+      const center = new kakao.maps.LatLng(first.latitude, first.longitude)
+      map.setCenter(center)
+      map.setLevel(3)
+    }
+  }
+
   drawPaths()
 }
 
-const getBoundsLevel = (bounds) => {
-  const sw = bounds.getSouthWest()
-  const ne = bounds.getNorthEast()
-  const latDiff = Math.abs(ne.getLat() - sw.getLat())
-  const lngDiff = Math.abs(ne.getLng() - sw.getLng())
-  const maxDiff = Math.max(latDiff, lngDiff)
-
-  if (maxDiff < 0.01) return 3
-  if (maxDiff < 0.02) return 4
-  if (maxDiff < 0.04) return 5
-  if (maxDiff < 0.08) return 6
-  return 9
-}
-
 const drawPaths = () => {
-  if (!map || props.paths.length === 0) return
+  if (!map || !Array.isArray(props.paths) || props.paths.length === 0) return
 
-  const linePath = []
   const bounds = new kakao.maps.LatLngBounds()
+  const linePath = []
 
-  // 기존 마커 제거
-  markers.forEach((marker) => marker.setMap(null))
+  markers.forEach((m) => m.setMap(null))
+  if (polyline) polyline.setMap(null)
   markers = []
 
   props.paths.forEach((path, idx) => {
-    const { latitude, longitude, title } = path.attraction || {}
-    if (!latitude || !longitude) return
+    const attr = path.attraction
+    if (!attr || !attr.latitude || !attr.longitude) return
 
-    const position = new kakao.maps.LatLng(latitude, longitude)
-    bounds.extend(position)
-    linePath.push(position)
+    const pos = new kakao.maps.LatLng(attr.latitude, attr.longitude)
+    bounds.extend(pos)
+    linePath.push(pos)
 
     if (props.showMarkers) {
-      const markerHtml = `
-        <div class="custom-marker">
-          <span>${idx + 1}</span>
-        </div>
-      `
+      if (props.paths.length > 1) {
+        const markerId = `marker-${idx}`
 
-      const overlay = new kakao.maps.CustomOverlay({
-        position,
-        content: markerHtml,
-        yAnchor: 1,
-      })
+        const markerHtml = `
+          <div id="${markerId}" class="custom-marker" style="cursor:pointer;">
+            <span>${idx + 1}</span>
+          </div>
+          `
 
-      overlay.setMap(map)
-      markers.push(overlay)
+        const overlay = new kakao.maps.CustomOverlay({
+          position: pos,
+          content: markerHtml,
+          yAnchor: 1,
+        })
+
+        overlay.setMap(map)
+        markers.push(overlay)
+
+        setTimeout(() => {
+          const el = document.getElementById(markerId)
+          if (el) {
+            el.addEventListener('click', () => {
+              emit('click-marker', attr)
+            })
+          }
+        }, 0)
+      } else {
+        const marker = new kakao.maps.Marker({
+          position: pos,
+          map,
+        })
+
+        kakao.maps.event.addListener(marker, 'click', () => {
+          emit('click-marker', attr)
+        })
+
+        kakao.maps.event.addListener(marker, 'mouseover', () => {
+          if (infowindow) infowindow.close()
+          infowindow = new kakao.maps.InfoWindow({
+            content: `<div style="padding:5px; font-size:14px">${attr.title}</div>`,
+          })
+          infowindow.open(map, marker)
+        })
+
+        kakao.maps.event.addListener(marker, 'mouseout', () => {
+          if (infowindow) infowindow.close()
+        })
+
+        markers.push(marker)
+      }
     }
   })
 
   if (props.showPolyline && linePath.length > 1) {
-    const polyline = new kakao.maps.Polyline({
+    polyline = new kakao.maps.Polyline({
       path: linePath,
       strokeWeight: 3,
       strokeColor: '#4A90E2',
@@ -121,28 +161,23 @@ const drawPaths = () => {
   }
 
   if (!bounds.isEmpty()) {
-    // 확대 레벨 먼저 계산
-    const level = getBoundsLevel(bounds)
-
-    // 중심은 무조건 첫 번째 명소
-    const first = props.paths[0]?.attraction
-    if (first?.latitude && first?.longitude) {
-      const center = new kakao.maps.LatLng(first.latitude, first.longitude)
-      map.setCenter(center)
+    if (props.paths.length === 1) {
+      // 단일 명소인 경우는 해당 명소 중심으로
+      const first = props.paths[0]?.attraction
+      if (first?.latitude && first?.longitude) {
+        const center = new kakao.maps.LatLng(first.latitude, first.longitude)
+        map.setCenter(center)
+        map.setLevel(3)
+      }
+    } else {
+      // 여러 명소일 땐 전체 bounds 기준
+      map.setBounds(bounds)
     }
-
-    // 그리고 확대 레벨 설정
-    map.setLevel(level)
   }
 }
 
-// 윈도우 크기 변경 시 지도 크기 재조정
 const handleResize = () => {
-  if (map) {
-    setTimeout(() => {
-      map.relayout()
-    }, 100)
-  }
+  if (map) setTimeout(() => map.relayout(), 100)
 }
 </script>
 
@@ -150,24 +185,11 @@ const handleResize = () => {
 .map-container {
   width: 100%;
   height: 100%;
-  min-height: 600px; /* 최소 높이 증가 */
-  position: relative;
-  z-index: 1;
+  min-height: 600px;
 }
-
-.number-label {
-  background: #4a90e2;
-  color: white;
-  border-radius: 50%;
-  padding: 4px 8px;
-  font-weight: bold;
-  font-size: 14px;
-  text-align: center;
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
-}
-
 .map-wrapper {
   position: relative;
+  background-color: white;
 }
 .expand-btn {
   position: absolute;
@@ -186,7 +208,7 @@ const handleResize = () => {
 
 <style>
 .custom-marker {
-  background: #4a90e2;
+  background-color: #4a90e2;
   color: white;
   border-radius: 50%;
   width: 36px;
@@ -199,5 +221,11 @@ const handleResize = () => {
   border: 2px solid white;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   text-align: center;
+  pointer-events: auto;
+  transition: transform 0.2s;
+}
+
+.custom-marker:hover {
+  transform: scale(1.1);
 }
 </style>

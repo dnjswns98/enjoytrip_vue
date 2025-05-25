@@ -27,7 +27,6 @@
             <label for="board-sort">정렬 기준</label>
             <select id="board-sort" v-model="filters.sort" class="select-styled">
               <option value="latest">최신순</option>
-              <option value="popular">인기순</option>
               <option value="views">조회수순</option>
             </select>
           </div>

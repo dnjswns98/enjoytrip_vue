@@ -70,7 +70,14 @@
       <!-- 지도 뷰 -->
       <div v-else-if="viewMode === 'map'" class="map-view card">
         <div class="map-container">
-          <TheMap></TheMap>
+          <TheMap
+            :paths="mapPaths"
+            :show-markers="true"
+            :show-polyline="false"
+            :is-expanded="false"
+            @expand="handleExpand"
+            @click-marker="handleMarkerClick"
+          />
         </div>
 
         <div class="map-sidebar">
@@ -133,12 +140,28 @@
         </div>
       </div>
     </div>
+    <Teleport to="body">
+      <div v-if="isExpanded" class="map-modal-overlay" @click.self="handleCloseExpand">
+        <div class="map-modal">
+          <TheMap
+            :paths="mapPaths"
+            :show-markers="true"
+            :show-polyline="false"
+            :is-expanded="true"
+            @expand="handleExpand"
+            @click-marker="handleMarkerClick"
+          />
+          <button class="close-btn" @click="handleCloseExpand">✖ 닫기</button>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { userAiNoAuth } from '@/axios'
+import { useRouter } from 'vue-router'
 import TheMap from '../map/TheMap.vue'
 import SearchFilter from '../common/SearchFilter.vue'
 import AttractionCard from '../common/AttractionCard.vue'
@@ -146,7 +169,29 @@ import Pagination from '../common/Pagination.vue'
 import LoadingState from '../common/LoadingState.vue'
 import EmptyState from '../common/EmptyState.vue'
 
-// 상태 관리
+const router = useRouter()
+const isExpanded = ref(false)
+
+const mapPaths = computed(() => {
+  return selectedAttraction.value ? [{ attraction: selectedAttraction.value }] : []
+})
+
+const handleExpand = () => {
+  isExpanded.value = true
+}
+
+const handleCloseExpand = () => {
+  isExpanded.value = false
+}
+
+// 지도에서 마커 클릭시 상세페이지로 이동
+const handleMarkerClick = (attraction) => {
+  console.log('이동')
+
+  //실제 경로 적어야함함
+  // router.push(`/attractions/${attractionNo}`)
+}
+
 const attractions = ref([])
 
 const sidos = ref([])
@@ -502,5 +547,39 @@ onMounted(async () => {
   .view-toggle {
     justify-content: center;
   }
+}
+
+.map-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.map-modal {
+  width: 90vw;
+  height: 90vh;
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: bold;
+  z-index: 10;
 }
 </style>
