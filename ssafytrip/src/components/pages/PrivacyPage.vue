@@ -55,7 +55,7 @@
         </div>
 
         <div class="privacy-actions">
-          <button @click="goBack" to="/register" class="btn btn-primary">돌아가기</button>
+          <button @click="goBack" class="btn btn-primary">돌아가기</button>
         </div>
       </div>
     </div>
