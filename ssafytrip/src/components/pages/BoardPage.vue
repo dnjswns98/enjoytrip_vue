@@ -17,9 +17,9 @@
             <label for="board-category">카테고리</label>
             <select id="board-category" v-model="filters.category" class="select-styled">
               <option value="">전체 카테고리</option>
-              <option value="review">여행 후기</option>
-              <option value="question">질문/답변</option>
-              <option value="free">자유 게시판</option>
+              <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+                {{ cat.name }}
+              </option>
             </select>
           </div>
 
@@ -72,14 +72,14 @@
 
           <div class="board-items">
             <div
-              v-for="post in pagedPosts"
+              v-for="post in posts"
               :key="post.id"
               class="board-item"
               @click="viewPostDetail(post.id)"
             >
               <div class="board-column category">
                 <span :class="['category-badge', `category-${post.category}`]">
-                  {{ getCategoryName(post.category) }}
+                  {{ getCategoryName(post.categoryId) }}
                 </span>
               </div>
               <div class="board-column title">
@@ -117,7 +117,7 @@
             </button>
           </div>
           <button
-            :disabled="currentPage === totalPages"
+            :disabled="currentPage === totalPageCount"
             @click="changePage(currentPage + 1)"
             class="btn btn-outline pagination-btn"
           >
@@ -151,26 +151,51 @@ const posts = ref([])
 const loading = ref(false)
 const searchKeyword = ref('')
 const currentPage = ref(1)
-const itemsPerPage = 10
 const totalItems = ref(0)
+const categoryMap = ref({})
+
+const categories = ref([]) // 카테고리 목록
+
+const fetchCategories = async () => {
+  try {
+    const response = await userAi.get('/api/v1/category')
+    categories.value = response.data.data.result
+    categoryMap.value = Object.fromEntries(categories.value.map((cat) => [cat.id, cat.name]))
+  } catch (e) {
+    console.error('카테고리 목록 조회 실패:', e)
+  }
+}
+
+const getCategoryName = (categoryId) => {
+  return categoryMap.value[categoryId] || '기타'
+}
 
 const filters = reactive({
   category: '',
   sort: 'latest',
 })
 
-// 메서드
+const totalPageCount = ref(1)
+
+filters.key = 'title'
+
 const searchPosts = async () => {
   loading.value = true
-  currentPage.value = 1
 
   try {
-    const response = await userAi.get('/api/v1/boards')
-    console.log(response.data.data)
+    const params = {
+      categoryId: filters.category ? parseInt(filters.category) : null,
+      key: filters.key || null,
+      word: searchKeyword.value || null,
+      page: currentPage.value,
+    }
 
-    const result = response.data.data.result
+    const response = await userAi.get('/api/v1/boards', { params })
+    const { result, totalCount, totalPages } = response.data.data
+
     posts.value = result
-    totalItems.value = result.length
+    totalItems.value = totalCount
+    totalPageCount.value = totalPages
   } catch (e) {
     console.error('게시글 목록 조회 실패:', e)
   } finally {
@@ -193,16 +218,6 @@ const goToWritePage = () => {
   alert('글쓰기 페이지로 이동합니다.')
 }
 
-const getCategoryName = (category) => {
-  const categories = {
-    review: '여행 후기',
-    question: '질문/답변',
-    free: '자유 게시판',
-  }
-
-  return categories[category] || '기타'
-}
-
 const formatDate = (post) => {
   const create = new Date(post.createDateTime)
   const modify = new Date(post.modifyDateTime)
@@ -214,15 +229,11 @@ const formatDate = (post) => {
   return `${year}-${month}-${day}`
 }
 
-const totalPages = computed(() => {
-  return Math.ceil(totalItems.value / itemsPerPage)
-})
-
 const paginationRange = computed(() => {
   const range = []
   const maxVisiblePages = 5
   const startPage = Math.max(1, currentPage.value - Math.floor(maxVisiblePages / 2))
-  const endPage = Math.min(totalPages.value, startPage + maxVisiblePages - 1)
+  const endPage = Math.min(totalPageCount.value, startPage + maxVisiblePages - 1)
 
   for (let i = startPage; i <= endPage; i++) {
     range.push(i)
@@ -233,17 +244,13 @@ const paginationRange = computed(() => {
 
 const changePage = (page) => {
   currentPage.value = page
+  searchPosts()
 }
 
-const pagedPosts = computed(() => {
-  const start = (currentPage.value - 1) * itemsPerPage
-  const end = start + itemsPerPage
-  return posts.value.slice(start, end)
-})
-
 // 초기 데이터 로드
-onMounted(() => {
-  searchPosts()
+onMounted(async () => {
+  await fetchCategories()
+  await searchPosts()
 })
 </script>
 
