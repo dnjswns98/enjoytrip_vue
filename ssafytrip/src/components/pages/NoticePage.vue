@@ -114,7 +114,6 @@ const { _loginUser } = useUserStore()
 const posts = ref([])
 const loading = ref(false)
 const currentPage = ref(1)
-const itemsPerPage = 10
 const totalItems = ref(0)
 const totalPages = ref(1)
 const searchKeyword = ref('')

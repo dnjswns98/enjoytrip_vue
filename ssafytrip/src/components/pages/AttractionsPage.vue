@@ -159,9 +159,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { userAiNoAuth } from '@/axios'
 import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import TheMap from '../map/TheMap.vue'
 import SearchFilter from '../common/SearchFilter.vue'
 import AttractionCard from '../common/AttractionCard.vue'
@@ -191,6 +192,8 @@ const handleMarkerClick = (attraction) => {
   //실제 경로 적어야함함
   // router.push(`/attractions/${attractionNo}`)
 }
+
+const route = useRoute()
 
 const attractions = ref([])
 
@@ -271,6 +274,18 @@ const filterOptions = computed(() => [
     placeholder: '전체 유형',
   },
 ])
+
+// 시도 목록 로드 후 적용
+watch(sidos, () => {
+  if (route.query.keyword) {
+    const match = sidos.value.find((s) => s.sidoName === route.query.keyword)
+    if (match) {
+      filters.sidoCode = match.sidoCode
+      loadGuguns(match.sidoCode) // 필요 시 구군도 초기화
+      searchAttractions()
+    }
+  }
+})
 
 const searchAttractions = async () => {
   loading.value = true

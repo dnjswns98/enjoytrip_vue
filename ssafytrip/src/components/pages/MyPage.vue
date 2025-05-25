@@ -40,7 +40,7 @@
 
           <div class="profile-stats">
             <div class="stat-item">
-              <div class="stat-value">{{ user.tripCount }}</div>
+              <div class="stat-value">{{ myPlansCount }}</div>
               <div class="stat-label">여행 계획</div>
             </div>
             <div class="stat-item">
@@ -75,13 +75,13 @@
       <div v-if="activeTab === 'trips'" class="tab-content">
         <div class="section-header">
           <h2 class="section-title">내 여행 계획</h2>
-          <router-link to="/plan" class="btn btn-primary">
+          <router-link to="/plan-create" class="btn btn-primary">
             <span class="btn-icon">➕</span>
             새 여행 계획
           </router-link>
         </div>
 
-        <div v-if="trips.length === 0" class="empty-state">
+        <div v-if="myPlansCount === 0" class="empty-state">
           <div class="empty-icon">🗺️</div>
           <h3>아직 여행 계획이 없습니다</h3>
           <p>새로운 여행 계획을 만들어보세요!</p>
@@ -270,6 +270,25 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { userAi } from '@/axios'
+
+const myPlans = ref([])
+const myPlansCount = ref(0)
+
+const fetchMyPlans = async () => {
+  try {
+    const { data } = await userAi.get('/api/v1/plans/me')
+    myPlans.value = data.data.result
+    myPlansCount.value = myPlans.value.length
+    console.log(myPlans.value)
+  } catch (e) {
+    console.error('내 여행 계획 조회 실패:', e)
+  }
+}
+
+onMounted(() => {
+  fetchMyPlans()
+})
 
 // 사용자 정보
 const user = ref({

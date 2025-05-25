@@ -8,8 +8,13 @@
 
         <div class="search-container">
           <div class="search-box">
-            <input type="text" placeholder="어디로 여행을 떠나시나요?" class="search-input" />
-            <button class="search-button">
+            <input
+              type="text"
+              v-model="searchKeyword"
+              placeholder="어디로 여행을 떠나시나요?"
+              class="search-input"
+            />
+            <button class="search-button" @click="goToSearch">
               <span class="search-icon">🔍</span>
               검색
             </button>
@@ -166,7 +171,7 @@
             체크리스트 등 다양한 기능을 제공합니다.
           </p>
           <div class="planning-buttons">
-            <router-link to="/plan" class="btn btn-primary">여행 계획 시작하기</router-link>
+            <router-link to="/plan-create" class="btn btn-primary">여행 계획 시작하기</router-link>
             <router-link to="/guide" class="btn btn-outline">이용 가이드 보기</router-link>
           </div>
         </div>
@@ -259,7 +264,17 @@
 </template>
 
 <script setup>
-// 필요한 경우 여기에 스크립트 로직 추가
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const searchKeyword = ref('')
+
+const goToSearch = () => {
+  if (!searchKeyword.value.trim()) return
+  console.log('검색 이동:', searchKeyword.value)
+  router.push({ name: 'Attractions', query: { keyword: searchKeyword.value.trim() } })
+}
 </script>
 
 <style scoped>
