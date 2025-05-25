@@ -1,7 +1,7 @@
 <template>
   <div class="attraction-card card" @click="$emit('view-detail', attraction.no)">
     <div class="attraction-image">
-      <img :src="attraction.first_image1 || defaultImage" :alt="attraction.title" />
+      <img :src="imageUrl" :alt="attraction.title" />
       <div class="attraction-type-badge">
         {{ typeName }}
       </div>
@@ -11,6 +11,7 @@
         <span class="location-icon">📍</span>
         {{ locationName }}
       </div>
+      <p class="attraction-address">{{ attraction.addr1 || '주소 정보 없음' }}</p>
       <h3>{{ attraction.title }}</h3>
       <p class="attraction-description">
         {{ truncatedDescription }}
@@ -21,7 +22,7 @@
         </button>
         <div class="attraction-rating">
           <span class="star">★</span>
-          <span>{{ attraction.rating || '4.8' }}</span>
+          <span>{{ getRating(attraction.no) }}</span>
         </div>
       </div>
     </div>
@@ -52,6 +53,14 @@ const props = defineProps({
     type: Number,
     default: 100,
   },
+  getRating: {
+    type: Function,
+    required: true,
+  },
+})
+
+const imageUrl = computed(() => {
+  return props.attraction.firstImage1 || props.attraction.firstImage2 || defaultImage
 })
 
 defineEmits(['view-detail'])
@@ -78,10 +87,11 @@ const locationName = computed(() => {
 })
 
 const truncatedDescription = computed(() => {
-  if (!props.attraction.overview) return '설명 정보가 없습니다.'
-  return props.attraction.overview.length > props.maxDescriptionLength
-    ? props.attraction.overview.substring(0, props.maxDescriptionLength) + '...'
-    : props.attraction.overview
+  const desc = props.attraction.overview
+  if (!desc || desc.trim() === '') return '설명 정보가 없습니다.'
+  return desc.length > props.maxDescriptionLength
+    ? desc.substring(0, props.maxDescriptionLength) + '...'
+    : desc
 })
 </script>
 

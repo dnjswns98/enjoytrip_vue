@@ -10,7 +10,12 @@
     <div class="container">
       <!-- 검색 및 필터 섹션 -->
       <SearchFilter
-        v-model="filters"
+        :model-value="filters"
+        @update:modelValue="
+          (updated) => {
+            Object.assign(filters, updated)
+          }
+        "
         :filters="filterOptions"
         searchPlaceholder="명소 이름 검색..."
         @search="searchAttractions"
@@ -48,6 +53,7 @@
             :content-types="contentTypes"
             :sidos="sidos"
             :guguns="guguns"
+            :get-rating="getRating"
             @view-detail="viewAttractionDetail"
           />
         </div>
@@ -97,16 +103,29 @@
             >
               <div class="map-item-image">
                 <img
-                  :src="attraction.first_image1 || '/placeholder.svg?height=80&width=80'"
+                  :src="
+                    attraction.firstImage1 ||
+                    attraction.firstImage2 ||
+                    '/placeholder.svg?height=80&width=80'
+                  "
                   :alt="attraction.title"
                 />
               </div>
+
               <div class="map-item-content">
                 <h4>{{ attraction.title }}</h4>
                 <p>{{ getLocationName(attraction.area_code, attraction.si_gun_gu_code) }}</p>
+                <p>{{ attraction.addr1 || attraction.addr2 || '주소 정보 없음' }}</p>
+                <p>
+                  {{
+                    attraction.overview?.trim()
+                      ? truncate(attraction.overview)
+                      : '설명 정보가 없습니다.'
+                  }}
+                </p>
                 <div class="map-item-rating">
                   <span class="star">★</span>
-                  <span>{{ attraction.rating || '4.8' }}</span>
+                  <span>{{ getRating(attraction.no) }}</span>
                 </div>
               </div>
             </div>
@@ -119,6 +138,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { userAiNoAuth } from '@/axios'
 import TheMap from '../map/TheMap.vue'
 import SearchFilter from '../common/SearchFilter.vue'
 import AttractionCard from '../common/AttractionCard.vue'
@@ -128,33 +148,49 @@ import EmptyState from '../common/EmptyState.vue'
 
 // 상태 관리
 const attractions = ref([])
-const sidos = ref([
-  { sido_code: 1, sido_name: '서울' },
-  { sido_code: 2, sido_name: '부산' },
-  { sido_code: 3, sido_name: '대구' },
-  { sido_code: 4, sido_name: '인천' },
-  { sido_code: 5, sido_name: '광주' },
-])
+
+const sidos = ref([])
+const fetchSidos = async () => {
+  try {
+    const res = await userAiNoAuth.get('/api/v1/sidos/list')
+    sidos.value = res.data.data.result
+  } catch (e) {
+    console.error('시도 목록 조회 실패:', e)
+  }
+}
+
 const guguns = ref([])
-const contentTypes = ref([
-  { content_type_id: 1, content_type_name: '관광지' },
-  { content_type_id: 2, content_type_name: '문화시설' },
-  { content_type_id: 3, content_type_name: '축제/행사' },
-  { content_type_id: 4, content_type_name: '레포츠' },
-  { content_type_id: 5, content_type_name: '숙박' },
-])
+const fetchGuguns = async (sidoCode) => {
+  try {
+    const res = await userAiNoAuth.get(`/api/v1/guguns/${sidoCode}`)
+    guguns.value = res.data.data.result
+  } catch (e) {
+    console.error('구군 목록 조회 실패:', e)
+  }
+}
+
+const contentTypes = ref([])
+const fetchContentTypes = async () => {
+  try {
+    const res = await userAiNoAuth.get('/api/v1/contenttypes')
+    contentTypes.value = res.data.data.result
+  } catch (e) {
+    console.error('콘텐츠 유형 조회 실패:', e)
+  }
+}
+
 const loading = ref(false)
 const viewMode = ref('list')
 const currentPage = ref(1)
-const itemsPerPage = 12
 const totalItems = ref(0)
 const selectedAttraction = ref(null)
 const mapSearchKeyword = ref('')
+const totalPages = ref(1)
 
 const filters = reactive({
-  sidoCode: '',
-  gugunCode: '',
-  contentTypeId: '',
+  sidoCode: 0,
+  gugunCode: 0,
+  contentTypeId: 0,
   keyword: '',
 })
 
@@ -164,9 +200,9 @@ const filterOptions = computed(() => [
     id: 'sido',
     name: 'sidoCode',
     label: '지역',
-    options: sidos.value,
-    optionValue: 'sido_code',
-    optionLabel: 'sido_name',
+    options: [{ sidoCode: 0, sidoName: '전체 지역' }, ...sidos.value],
+    optionValue: 'sidoCode',
+    optionLabel: 'sidoName',
     placeholder: '전체 지역',
     onChange: onSidoChange,
   },
@@ -174,9 +210,9 @@ const filterOptions = computed(() => [
     id: 'gugun',
     name: 'gugunCode',
     label: '세부 지역',
-    options: guguns.value,
-    optionValue: 'gugun_code',
-    optionLabel: 'gugun_name',
+    options: [{ gugunCode: 0, gugunName: '전체' }, ...guguns.value],
+    optionValue: 'gugunCode',
+    optionLabel: 'gugunName',
     placeholder: '전체',
     disabled: !filters.sidoCode,
   },
@@ -184,30 +220,39 @@ const filterOptions = computed(() => [
     id: 'contentType',
     name: 'contentTypeId',
     label: '유형',
-    options: contentTypes.value,
-    optionValue: 'content_type_id',
-    optionLabel: 'content_type_name',
+    options: [{ contentTypeId: 0, contentTypeName: '전체 유형' }, ...contentTypes.value],
+    optionValue: 'contentTypeId',
+    optionLabel: 'contentTypeName',
     placeholder: '전체 유형',
   },
 ])
 
-// 계산된 속성
-const totalPages = computed(() => {
-  return Math.ceil(totalItems.value / itemsPerPage)
-})
-
-// 메서드
-const searchAttractions = () => {
+const searchAttractions = async () => {
   loading.value = true
-  currentPage.value = 1
 
-  // 실제 구현에서는 API 호출
-  setTimeout(() => {
-    // 더미 데이터 (실제로는 API 응답)
-    attractions.value = generateDummyAttractions()
-    totalItems.value = 50 // 예시 값
+  try {
+    const response = await userAiNoAuth.get(
+      `/api/v1/attractions/list/${filters.sidoCode || 0}/${filters.gugunCode || 0}/${filters.contentTypeId || 0}/search`,
+      {
+        params: {
+          title: filters.keyword || '',
+          page: currentPage.value,
+        },
+      },
+    )
+    // console.log('filters : ' + filters.keyword)
+
+    const { result, totalPages: apiTotalPages, totalCount } = response.data.data
+
+    attractions.value = result
+    console.log('overview:', attractions.value)
+    totalPages.value = apiTotalPages
+    totalItems.value = totalCount
+  } catch (e) {
+    console.error('명소 목록 불러오기 실패:', e)
+  } finally {
     loading.value = false
-  }, 800)
+  }
 }
 
 const searchInMap = () => {
@@ -216,23 +261,12 @@ const searchInMap = () => {
 }
 
 const onSidoChange = () => {
-  filters.gugunCode = ''
-  loadGuguns()
-}
-
-const loadGuguns = () => {
-  // 실제 구현에서는 API 호출
-  if (!filters.sidoCode) {
+  filters.gugunCode = 0
+  if (filters.sidoCode) {
+    fetchGuguns(filters.sidoCode)
+  } else {
     guguns.value = []
-    return
   }
-
-  // 더미 데이터 (실제로는 API 응답)
-  guguns.value = [
-    { gugun_code: 1, gugun_name: '종로구' },
-    { gugun_code: 2, gugun_name: '중구' },
-    { gugun_code: 3, gugun_name: '용산구' },
-  ]
 }
 
 const changePage = (page) => {
@@ -262,35 +296,22 @@ const getLocationName = (areaCode, siGunGuCode) => {
   return '위치 정보 없음'
 }
 
-// 더미 데이터 생성 (실제 구현에서는 제거)
-const generateDummyAttractions = () => {
-  // 실제 이미지 URL 사용
-  const imageUrls = [
-    'https://images.unsplash.com/photo-1609138271261-a2c7e8636ff7?q=80&w=1974&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1548115184-bc6544d06a58?q=80&w=2070&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1578500351865-d6c3706f46bc?q=80&w=2072&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1617440168937-c6497888fea9?q=80&w=1974&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1540448051910-09cfadd5df61?q=80&w=2070&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073&auto=format&fit=crop',
-  ]
-
-  return Array.from({ length: 12 }, (_, i) => ({
-    no: i + 1,
-    title: `명소 ${i + 1}`,
-    content_type_id: Math.floor(Math.random() * 5) + 1,
-    area_code: filters.sidoCode || Math.floor(Math.random() * 5) + 1,
-    si_gun_gu_code: filters.gugunCode || Math.floor(Math.random() * 3) + 1,
-    first_image1: imageUrls[i % imageUrls.length],
-    overview:
-      '이 명소는 아름다운 자연 경관과 역사적인 가치를 지니고 있습니다. 방문객들에게 인기 있는 관광지로, 다양한 볼거리와 즐길거리를 제공합니다.',
-    latitude: 37.5 + Math.random() * 0.1,
-    longitude: 127 + Math.random() * 0.1,
-  }))
+const truncate = (text, length = 60) => {
+  return text.length > length ? text.substring(0, length) + '...' : text
 }
 
-// 초기 데이터 로드
-onMounted(() => {
-  searchAttractions()
+const ratingCache = new Map()
+const getRating = (key) => {
+  if (!ratingCache.has(key)) {
+    const value = (Math.random() * (4.9 - 3.3) + 3.3).toFixed(1)
+    ratingCache.set(key, value)
+  }
+  return ratingCache.get(key)
+}
+
+onMounted(async () => {
+  await Promise.all([fetchSidos(), fetchContentTypes()])
+  searchAttractions() // 초기 명소 데이터 불러오기
 })
 </script>
 

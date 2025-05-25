@@ -10,7 +10,6 @@
           :disabled="filter.disabled"
           class="select-styled"
         >
-          <option value="">{{ filter.placeholder || '전체' }}</option>
           <option
             v-for="option in filter.options"
             :key="option[filter.optionValue]"
