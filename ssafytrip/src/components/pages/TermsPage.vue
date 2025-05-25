@@ -43,7 +43,7 @@
         </div>
 
         <div class="terms-actions">
-          <router-link to="/register" class="btn btn-primary">돌아가기</router-link>
+          <button @click="goBack" class="btn btn-primary">돌아가기</button>
         </div>
       </div>
     </div>
@@ -51,7 +51,13 @@
 </template>
 
 <script setup>
-// 필요한 로직이 있다면 여기에 추가
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+const goBack = () => {
+  router.back() // 또는 router.go(-1)
+}
 </script>
 
 <style scoped>
