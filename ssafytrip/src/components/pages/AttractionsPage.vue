@@ -54,7 +54,7 @@
             :sidos="sidos"
             :guguns="guguns"
             :get-rating="getRating"
-            @view-detail="viewAttractionDetail"
+            @view-detail="viewAttractionDetail(attraction)"
           />
         </div>
 
@@ -74,7 +74,7 @@
             :paths="mapPaths"
             :show-markers="true"
             :show-polyline="false"
-            :is-expanded="false"
+            :is-expanded="true"
             @expand="handleExpand"
             @click-marker="handleMarkerClick"
           />
@@ -155,6 +155,35 @@
         </div>
       </div>
     </Teleport>
+
+    <div v-if="showDetailModal" class="modal-overlay" @click="closeDetailModal">
+      <div class="detail-modal" @click.stop>
+        <div class="modal-left">
+          <TheMap
+            v-if="selectedAttraction"
+            :show-markers="true"
+            :is-expanded="true"
+            :selected-attraction="selectedAttraction"
+            :center="{ lat: selectedAttraction.latitude, lng: selectedAttraction.longitude }"
+          />
+        </div>
+
+        <div class="modal-right">
+          <h2 class="modal-title">{{ selectedAttraction.title }}</h2>
+          <p><strong>주소:</strong> {{ selectedAttraction.addr1 }}</p>
+          <p><strong>카테고리:</strong> {{ getContentName(selectedAttraction.contentTypeId) }}</p>
+          <p v-if="selectedAttraction.tel"><strong>연락처:</strong> {{ selectedAttraction.tel }}</p>
+          <p v-if="selectedAttraction.homepage">
+            <strong>홈페이지:</strong>
+            <a :href="selectedAttraction.homepage" target="_blank" class="link">바로가기</a>
+          </p>
+
+          <div class="modal-actions">
+            <button class="btn btn-outline" @click="closeDetailModal">닫기</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -335,12 +364,33 @@ const changePage = (page) => {
 
 const selectAttraction = (attraction) => {
   selectedAttraction.value = attraction
-  // 실제 구현에서는 지도에 해당 명소 표시
 }
 
-const viewAttractionDetail = (attractionId) => {
-  // 실제 구현에서는 명소 상세 페이지로 이동
-  alert(`명소 ${attractionId}번을 조회합니다.`)
+const showDetailModal = ref(false)
+
+const viewAttractionDetail = (attraction) => {
+  // console.log(attraction)
+
+  selectedAttraction.value = {
+    ...attraction,
+    latitude: parseFloat(attraction.latitude),
+    longitude: parseFloat(attraction.longitude),
+  }
+  console.log(selectedAttraction.value)
+  showDetailModal.value = true
+}
+
+const getContentName = (id) => {
+  console.log(contentTypes.value)
+  const found = contentTypes.value.find((content) => content.contentTypeId === id)
+  console.log(found)
+
+  return found ? found.contentTypeName : ''
+}
+
+const closeDetailModal = () => {
+  showDetailModal.value = false
+  selectedAttraction.value = null
 }
 
 const getLocationName = (areaCode, siGunGuCode) => {
@@ -595,5 +645,51 @@ onMounted(async () => {
   cursor: pointer;
   font-weight: bold;
   z-index: 10;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-modal {
+  display: flex;
+  width: 90%;
+  max-width: 1000px;
+  height: 600px;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.25);
+}
+
+.modal-left {
+  width: 50%;
+  background: #f5f5f5;
+}
+
+.modal-right {
+  width: 50%;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.modal-actions {
+  margin-top: 2rem;
+  text-align: right;
 }
 </style>

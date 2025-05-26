@@ -15,6 +15,8 @@ const props = defineProps({
   showMarkers: Boolean,
   showPolyline: Boolean,
   isExpanded: Boolean,
+  selectedAttraction: Object,
+  center: Object,
 })
 
 const mapContainer = ref(null)
@@ -24,6 +26,7 @@ let polyline = null
 let infowindow = null
 
 onMounted(() => {
+  console.log('지도 중심 좌표:', props.center)
   if (window.kakao && window.kakao.maps) {
     initMap()
     window.addEventListener('resize', handleResize)
@@ -41,20 +44,31 @@ watch(
   { deep: true, immediate: true },
 )
 
-watch(
-  () => props.selectedAttraction,
-  () => {
-    if (props.selectedAttraction && map) {
-      const latlng = new kakao.maps.LatLng(
-        props.selectedAttraction.latitude,
-        props.selectedAttraction.longitude,
-      )
+// watch(
+//   () => props.center,
+//   (newCenter) => {
+//     if (newCenter && map) {
+//       const latlng = new kakao.maps.LatLng(newCenter.lat, newCenter.lng)
+//       map.setCenter(latlng)
+//     }
+//   },
+//   { immediate: true },
+// )
 
-      map.setCenter(latlng)
-      map.setLevel(3)
-    }
-  },
-)
+// watch(
+//   () => props.selectedAttraction,
+//   () => {
+//     if (props.selectedAttraction && map) {
+//       const latlng = new kakao.maps.LatLng(
+//         props.selectedAttraction.latitude,
+//         props.selectedAttraction.longitude,
+//       )
+
+//       map.setCenter(latlng)
+//       map.setLevel(3)
+//     }
+//   },
+// )
 
 const initMap = () => {
   map = new kakao.maps.Map(mapContainer.value, {

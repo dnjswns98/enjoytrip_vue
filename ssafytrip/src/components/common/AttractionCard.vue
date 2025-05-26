@@ -9,9 +9,9 @@
     <div class="attraction-content">
       <div class="attraction-location">
         <span class="location-icon">📍</span>
-        {{ locationName }}
+        {{ attraction.addr1 }}
       </div>
-      <p class="attraction-address">{{ attraction.addr1 || '주소 정보 없음' }}</p>
+      <p class="attraction-address">{{ attraction.addr2 || '' }}</p>
       <h3>{{ attraction.title }}</h3>
       <p class="attraction-description">
         {{ truncatedDescription }}
@@ -68,10 +68,11 @@ defineEmits(['view-detail'])
 const defaultImage = '/placeholder.svg?height=200&width=300'
 
 const typeName = computed(() => {
-  const type = props.contentTypes.find(
-    (t) => t.content_type_id === props.attraction.content_type_id,
-  )
-  return type ? type.content_type_name : '기타'
+  // console.log(props.contentTypes)
+  // console.log(props.attraction)
+
+  const type = props.contentTypes.find((t) => t.contentTypeId === props.attraction.contentTypeId)
+  return type ? type.contentTypeName : '기타'
 })
 
 const locationName = computed(() => {

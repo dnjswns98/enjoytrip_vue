@@ -97,8 +97,7 @@
 
           <!-- 지도 영역 -->
           <div class="map-container card">
-            <TheMap :paths="paths" 
-                    :show-markers="true"/>
+            <TheMap :paths="paths" :show-markers="true" :is-expanded="true" />
           </div>
 
           <!-- 추천 장소 리스트 -->
@@ -139,14 +138,12 @@ import { userAiNoAuth } from '@/axios'
 import { ref, computed } from 'vue'
 import TheMap from '../map/TheMap.vue'
 
-
 // 폼 데이터
 const formData = ref({
   region: '',
   purpose: '',
   type: '',
 })
-
 
 // 선택 옵션들
 const regions = [
@@ -222,15 +219,17 @@ const getRecommendations = async () => {
 
   try {
     // POST 요청 보내기
-    const response = await userAiNoAuth.post('/api/ai/recommend', {
-      region: formData.value.region,
-      purpose: formData.value.purpose,
-      type: formData.value.type,
-    },
-    {
-      timeout: 20000, // 이 요청에만 10초 설정
-    }
-  )
+    const response = await userAiNoAuth.post(
+      '/api/ai/recommend',
+      {
+        region: formData.value.region,
+        purpose: formData.value.purpose,
+        type: formData.value.type,
+      },
+      {
+        timeout: 20000, // 이 요청에만 10초 설정
+      },
+    )
 
     // 응답 처리
     recommendations.value = response.data.data.places
@@ -262,9 +261,8 @@ const paths = computed(() =>
       longitude: parseFloat(place.longitude),
     },
     index: index + 1,
-  }))
+  })),
 )
-
 </script>
 
 <style scoped>
