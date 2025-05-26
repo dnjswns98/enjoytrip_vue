@@ -78,6 +78,11 @@ const routes = [
     name: 'Ai',
     component: () => import('@/components/pages/RecommendationPage.vue'),
   },
+  {
+    path: '/user-management',
+    name: 'UserManagement',
+    component: () => import('@/components/pages/UserManagement.vue'),
+  },
 ]
 
 const router = createRouter({

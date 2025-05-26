@@ -28,7 +28,12 @@
               </button>
               <div class="dropdown-menu" :class="{ show: isDropdownOpen }">
                 <router-link to="/mypage" class="dropdown-item">마이페이지</router-link>
-                <router-link to="/settings" class="dropdown-item">설정</router-link>
+                <router-link
+                  v-if="user.role === 'ADMIN'"
+                  to="/user-management"
+                  class="dropdown-item"
+                  >회원 관리</router-link
+                >
                 <button @click="logout" class="dropdown-item">로그아웃</button>
               </div>
             </div>
@@ -67,8 +72,13 @@
               <router-link to="/mypage" class="btn btn-outline btn-block" @click="closeMobileMenu"
                 >마이페이지</router-link
               >
-              <router-link to="/settings" class="btn btn-outline btn-block" @click="closeMobileMenu"
-                >설정</router-link
+
+              <router-link
+                v-if="user.role === 'ADMIN'"
+                to="/user-management"
+                class="btn btn-outline btn-block"
+                @click="closeMobileMenu"
+                >회원관리</router-link
               >
               <button @click="logoutAndClose" class="btn btn-primary btn-block">로그아웃</button>
             </template>
