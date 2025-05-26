@@ -77,7 +77,7 @@
               @click="viewPostDetail(post.id)"
             >
               <div class="board-column category">
-                <span :class="['category-badge', `category-${post.category}`]">
+                <span :class="['category-badge', `category-${getCategoryClass(post.categoryId)}`]">
                   {{ getCategoryName(post.categoryId) }}
                 </span>
               </div>
@@ -203,8 +203,7 @@ const searchPosts = async () => {
 }
 
 const viewPostDetail = (postId) => {
-  // 실제 구현에서는 게시글 상세 페이지로 이동
-  alert(`게시글 ${postId}번을 조회합니다.`)
+  router.push({ name: 'BoardDetail', params: { id: postId } })
 }
 
 const goToWritePage = () => {
@@ -213,8 +212,17 @@ const goToWritePage = () => {
     return
   }
 
-  // 실제 구현에서는 글쓰기 페이지로 이동
-  alert('글쓰기 페이지로 이동합니다.')
+  router.push({ name: 'BoardWrite' })
+}
+
+const getCategoryClass = (categoryId) => {
+  const categories = {
+    1: 'review',
+    2: 'question',
+    3: 'free',
+  }
+
+  return categories[categoryId] || '기타'
 }
 
 const formatDate = (post) => {

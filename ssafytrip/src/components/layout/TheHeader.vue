@@ -19,7 +19,7 @@
 
         <div class="auth-buttons">
           <template v-if="isLoggedIn">
-            <span class="user-greeting">안녕하세요, {{ user.name }}님</span>
+            <span class="user-greeting">안녕하세요, {{ user.nickName }}님</span>
             <div class="dropdown">
               <button class="btn btn-outline dropdown-toggle" @click="toggleDropdown">
                 <span class="user-icon">👤</span>
