@@ -10,6 +10,8 @@ import ForgotPasswordPage from '@/components/pages/ForgotPasswordPage.vue'
 import NoticePage from '@/components/pages/NoticePage.vue'
 import BoardWritePage from '@/components/pages/BoardWritePage.vue'
 import BoardDetailPage from '@/components/pages/BoardDetailPage.vue'
+import NoticeDetailPage from '@/components/pages/NoticeDetailPage.vue'
+import NoticeWritePage from '@/components/pages/NoticeWritePage.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: HomePage },
@@ -30,6 +32,18 @@ const routes = [
     props: true,
   },
   { path: '/notice', name: 'Notice', component: NoticePage },
+  {
+    path: '/notice/:id',
+    name: 'NoticeDetail',
+    component: NoticeDetailPage,
+    props: true,
+  },
+  {
+    path: '/notice/edit/:id',
+    name: 'NoticeEdit',
+    component: NoticeWritePage,
+    props: true,
+  },
   { path: '/attractions', name: 'Attractions', component: AttractionsPage },
   { path: '/plan-create', name: 'PlanCreate', component: PlanCreatePage },
   { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPasswordPage },

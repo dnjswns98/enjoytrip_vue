@@ -3,7 +3,6 @@
     <div class="page-header">
       <div class="container">
         <h1 class="page-title">공지 사항</h1>
-        <p class="page-description"></p>
       </div>
     </div>
 
@@ -163,9 +162,8 @@ const changePage = (page) => {
   fetchNotices()
 }
 
-const viewPostDetail = (postId) => {
-  // 실제 구현에서는 게시글 상세 페이지로 이동
-  alert(`게시글 ${postId}번을 조회합니다.`)
+const viewPostDetail = (id) => {
+  router.push({ name: 'NoticeDetail', params: { id } })
 }
 
 const goToWritePage = () => {
