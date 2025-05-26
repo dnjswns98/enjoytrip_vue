@@ -97,16 +97,8 @@
 
           <!-- 지도 영역 -->
           <div class="map-container card">
-            <div class="map-placeholder">
-              <div class="map-icon">🗺️</div>
-              <p>지도에서 추천 장소를 확인하세요</p>
-              <div class="map-markers">
-                <div v-for="(place, index) in recommendations" :key="index" class="marker-info">
-                  <span class="marker-number">{{ index + 1 }}</span>
-                  <span class="marker-name">{{ place.name }}</span>
-                </div>
-              </div>
-            </div>
+            <TheMap :paths="paths" 
+                    :show-markers="true"/>
           </div>
 
           <!-- 추천 장소 리스트 -->
@@ -143,7 +135,10 @@
 </template>
 
 <script setup>
+import { userAiNoAuth } from '@/axios'
 import { ref, computed } from 'vue'
+import TheMap from '../map/TheMap.vue'
+
 
 // 폼 데이터
 const formData = ref({
@@ -152,46 +147,47 @@ const formData = ref({
   type: '',
 })
 
+
 // 선택 옵션들
 const regions = [
-  { value: 'seoul', label: '서울' },
-  { value: 'busan', label: '부산' },
-  { value: 'jeju', label: '제주도' },
-  { value: 'gangwon', label: '강원도' },
-  { value: 'gyeonggi', label: '경기도' },
-  { value: 'incheon', label: '인천' },
-  { value: 'daegu', label: '대구' },
-  { value: 'daejeon', label: '대전' },
-  { value: 'gwangju', label: '광주' },
-  { value: 'ulsan', label: '울산' },
+  { value: '서울', label: '서울' },
+  { value: '부산', label: '부산' },
+  { value: '제주도', label: '제주도' },
+  { value: '강원도', label: '강원도' },
+  { value: '경기도', label: '경기도' },
+  { value: '인천', label: '인천' },
+  { value: '대구', label: '대구' },
+  { value: '대전', label: '대전' },
+  { value: '광주', label: '광주' },
+  { value: '울산', label: '울산' },
 ]
 
 const purposes = [
-  { value: 'healing', label: '힐링/휴식' },
-  { value: 'adventure', label: '모험/액티비티' },
-  { value: 'culture', label: '문화/역사' },
-  { value: 'food', label: '맛집 탐방' },
-  { value: 'nature', label: '자연 감상' },
-  { value: 'shopping', label: '쇼핑' },
-  { value: 'nightlife', label: '야간 활동' },
-  { value: 'family', label: '가족 여행' },
-  { value: 'romantic', label: '로맨틱' },
-  { value: 'photography', label: '사진 촬영' },
+  { value: '힐링/휴식', label: '힐링/휴식' },
+  { value: '모험/액티비티', label: '모험/액티비티' },
+  { value: '문화/역사', label: '문화/역사' },
+  { value: '맛집 탐방', label: '맛집 탐방' },
+  { value: '자연 감상', label: '자연 감상' },
+  { value: '쇼핑', label: '쇼핑' },
+  { value: '야간 활동', label: '야간 활동' },
+  { value: '가족 여행', label: '가족 여행' },
+  { value: '로맨틱', label: '로맨틱' },
+  { value: '사진 촬영', label: '사진 촬영' },
 ]
 
 const types = [
-  { value: 'restaurant', label: '식당' },
-  { value: 'cafe', label: '카페' },
-  { value: 'museum', label: '박물관' },
-  { value: 'park', label: '공원' },
-  { value: 'beach', label: '해변' },
-  { value: 'mountain', label: '산/등산로' },
-  { value: 'shopping', label: '쇼핑몰' },
-  { value: 'temple', label: '사찰/종교시설' },
-  { value: 'entertainment', label: '엔터테인먼트' },
-  { value: 'hotel', label: '숙박시설' },
-  { value: 'bar', label: '바/클럽' },
-  { value: 'gallery', label: '갤러리' },
+  { value: '식당', label: '식당' },
+  { value: '카페', label: '카페' },
+  { value: '박물관', label: '박물관' },
+  { value: '공원', label: '공원' },
+  { value: '해변', label: '해변' },
+  { value: '산/등산로', label: '산/등산로' },
+  { value: '쇼핑몰', label: '쇼핑몰' },
+  { value: '사찰/종교시설', label: '사찰/종교시설' },
+  { value: '엔터테인먼트', label: '엔터테인먼트' },
+  { value: '숙박시설', label: '숙박시설' },
+  { value: '바/클럽', label: '바/클럽' },
+  { value: '갤러리', label: '갤러리' },
 ]
 
 // 상태 관리
@@ -204,101 +200,45 @@ const errors = ref({
   type: '',
 })
 
-// 폼 유효성 검사
-const validateForm = () => {
-  let isValid = true
+// AI 추천 요청
+const getRecommendations = async () => {
+  // 입력값 유효성 검사
+  if (!formData.value.region || !formData.value.purpose || !formData.value.type) {
+    errors.value = {
+      region: !formData.value.region ? '지역을 선택해주세요' : '',
+      purpose: !formData.value.purpose ? '목적을 선택해주세요' : '',
+      type: !formData.value.type ? '카테고리를 선택해주세요' : '',
+    }
+    return
+  }
+
+  // 로딩 시작
+  isLoading.value = true
   errors.value = {
     region: '',
     purpose: '',
     type: '',
   }
 
-  if (!formData.value.region) {
-    errors.value.region = '지역을 선택해주세요.'
-    isValid = false
-  }
-
-  if (!formData.value.purpose) {
-    errors.value.purpose = '여행 목적을 선택해주세요.'
-    isValid = false
-  }
-
-  if (!formData.value.type) {
-    errors.value.type = '관광지 카테고리를 선택해주세요.'
-    isValid = false
-  }
-
-  return isValid
-}
-
-// AI 추천 요청
-const getRecommendations = async () => {
-  if (!validateForm()) {
-    const firstError = document.querySelector('.error-message')
-    if (firstError) {
-      firstError.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }
-    return
-  }
-
-  isLoading.value = true
-  hasSearched.value = true
-
   try {
-    // 실제 구현에서는 API 호출
-    // const response = await fetch('/api/recommendations', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify(formData.value)
-    // });
-    // const result = await response.json();
-
-    // 더미 데이터로 시뮬레이션
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-
-    const dummyData = {
-      status: 'SUCCESS',
-      data: {
-        places: [
-          {
-            name: '클럽 2B02',
-            description:
-              '부산 해운대에 위치한 인기 클럽으로 다양한 음악과 쾌적한 분위기를 즐기실 수 있습니다.',
-            address: '부산 해운대구 중동 1234',
-            latitude: '35.154123',
-            longitude: '129.160456',
-          },
-          {
-            name: '스카이 라운지',
-            description:
-              '부산 광안리 해변에 위치한 루프탑 바로 바다 전망과 함께 즐거운 시간을 보내실 수 있습니다.',
-            address: '부산 수영구 광안동 5678',
-            latitude: '35.149987',
-            longitude: '129.128654',
-          },
-          {
-            name: '바이브',
-            description:
-              '부산 서면에 위치한 라이브 음악과 다양한 칵테일을 즐길 수 있는 유흥 장소입니다.',
-            address: '부산 부산진구 서면로 321',
-            latitude: '35.159123',
-            longitude: '129.064789',
-          },
-        ],
-      },
+    // POST 요청 보내기
+    const response = await userAiNoAuth.post('/api/ai/recommend', {
+      region: formData.value.region,
+      purpose: formData.value.purpose,
+      type: formData.value.type,
+    },
+    {
+      timeout: 20000, // 이 요청에만 10초 설정
     }
+  )
 
-    if (dummyData.status === 'SUCCESS') {
-      recommendations.value = dummyData.data.places
-    } else {
-      recommendations.value = []
-    }
+    // 응답 처리
+    recommendations.value = response.data.data.places
   } catch (error) {
-    console.error('추천 요청 오류:', error)
-    alert('추천을 가져오는 중 오류가 발생했습니다.')
-    recommendations.value = []
+    console.error('추천 요청 실패:', error)
   } finally {
     isLoading.value = false
+    hasSearched.value = true
   }
 }
 
@@ -313,6 +253,18 @@ const showOnMap = (place) => {
   console.log('지도에서 보기:', place)
   alert(`${place.name}의 위치를 지도에서 확인합니다.`)
 }
+
+const paths = computed(() =>
+  recommendations.value.map((place, index) => ({
+    attraction: {
+      title: place.name,
+      latitude: parseFloat(place.latitude),
+      longitude: parseFloat(place.longitude),
+    },
+    index: index + 1,
+  }))
+)
+
 </script>
 
 <style scoped>
