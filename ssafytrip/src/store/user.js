@@ -96,9 +96,9 @@ export const useUserStore = defineStore(
         tokenTime.value = 0
         return '로그아웃 상태'
       }
-      if (tokenTime.value > 3600) {
+      if (tokenTime.value > 172800) {
         return 'refresh token 만료'
-      } else if (tokenTime.value > 600) {
+      } else if (tokenTime.value > 86400) {
         return 'access token 만료'
       } else {
         return 'token 유효'

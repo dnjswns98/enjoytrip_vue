@@ -14,13 +14,13 @@
         <div class="profile-card card">
           <div class="profile-header">
             <div class="profile-avatar">
-              <img v-if="user.profileImage" :src="user.profileImage" :alt="user.nickname" />
-              <div v-else class="avatar-placeholder">{{ getInitials(user.nickname) }}</div>
+              <img v-if="user.profile" :src="user.profile" :alt="user.nickname" />
+              <div v-else class="avatar-placeholder">{{ getInitials(user.nickName) }}</div>
             </div>
             <div class="profile-info">
-              <h2 class="profile-name">{{ user.nickname }}</h2>
+              <h2 class="profile-name">{{ user.nickName }}</h2>
               <p class="profile-email">{{ user.email }}</p>
-              <p class="profile-joined">가입일: {{ formatDate(user.joinDate) }}</p>
+              <p class="profile-joined">가입일: {{ formatDate(user.registDateTime) }}</p>
             </div>
             <div class="profile-actions">
               <router-link to="">
@@ -44,15 +44,15 @@
               <div class="stat-label">여행 계획</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">{{ user.postCount }}</div>
+              <div class="stat-value">{{ boards.length }}</div>
               <div class="stat-label">작성 게시글</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">{{ user.reviewCount }}</div>
+              <div class="stat-value">{{}}</div>
               <div class="stat-label">작성 리뷰</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">{{ user.likeCount }}</div>
+              <div class="stat-value">{{}}</div>
               <div class="stat-label">좋아요한 장소</div>
             </div>
           </div>
@@ -85,32 +85,28 @@
           <div class="empty-icon">🗺️</div>
           <h3>아직 여행 계획이 없습니다</h3>
           <p>새로운 여행 계획을 만들어보세요!</p>
-          <router-link to="/plan" class="btn btn-primary">여행 계획 만들기</router-link>
+          <router-link to="/plan-create" class="btn btn-primary">여행 계획 만들기</router-link>
         </div>
 
         <div v-else class="trips-grid">
-          <div v-for="trip in trips" :key="trip.id" class="trip-card card">
+          <div v-for="plan in plans" :key="plan.id" class="trip-card card">
             <div class="trip-header">
               <div class="trip-dates">
                 <span class="date-icon">📅</span>
-                {{ formatDateRange(trip.startDate, trip.endDate) }}
-              </div>
-              <div class="trip-status" :class="trip.status">
-                {{ getTripStatusText(trip.status) }}
+                작성일 : {{ formatDate(plan.createDateTime) }}
               </div>
             </div>
-            <h3 class="trip-title">{{ trip.title }}</h3>
+            <h3 class="trip-title">{{ plan.title }}</h3>
             <div class="trip-destinations">
               <span class="destination-icon">📍</span>
-              {{ trip.destinations.join(' → ') }}
+              {{ plan.destinations || '명소 정보 없음' }}
             </div>
             <div class="trip-footer">
-              <router-link :to="`/plan/${trip.id}`" class="btn btn-outline btn-sm">
+              <router-link :to="`/plan/${plan.id}`" class="btn btn-outline btn-sm">
                 상세 보기
               </router-link>
               <div class="trip-meta">
-                <span class="trip-days">{{ trip.days }}일</span>
-                <span class="trip-places">{{ trip.placeCount }}곳</span>
+                <span class="trip-places">{{ plan.paths.length }}곳</span>
               </div>
             </div>
           </div>
@@ -121,13 +117,13 @@
       <div v-if="activeTab === 'posts'" class="tab-content">
         <div class="section-header">
           <h2 class="section-title">내가 작성한 게시글</h2>
-          <router-link to="/board/write" class="btn btn-primary">
+          <router-link to="/board-write" class="btn btn-primary">
             <span class="btn-icon">✏️</span>
             새 게시글 작성
           </router-link>
         </div>
 
-        <div v-if="posts.length === 0" class="empty-state">
+        <div v-if="boards.length === 0" class="empty-state">
           <div class="empty-icon">📝</div>
           <h3>아직 작성한 게시글이 없습니다</h3>
           <p>여행 경험을 공유해보세요!</p>
@@ -135,7 +131,7 @@
         </div>
 
         <div v-else class="posts-list">
-          <div v-for="post in posts" :key="post.id" class="post-item card">
+          <div v-for="post in boards" :key="post.id" class="post-item card">
             <div class="post-content">
               <div class="post-meta">
                 <span class="post-date">{{ formatDate(post.createdAt) }}</span>
@@ -271,35 +267,84 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { userAi } from '@/axios'
+import { useUserStore } from '@/store/user'
+const { _loginUser } = useUserStore()
 
-const myPlans = ref([])
+const boards = ref([])
+const plans = ref([])
+const user = ref({})
 const myPlansCount = ref(0)
 
-const fetchMyPlans = async () => {
+const fetchBoard = async () => {
+  try {
+    const response = await userAi({
+      url: 'api/v1/boards/me',
+      method: 'get',
+    })
+    boards.value = response.data.data.result
+    console.log(boards.value)
+  } catch (e) {
+    console.error('게시판 정보 조회 실패:', e)
+  }
+}
+
+const fetchUser = async () => {
+  try {
+    const response = await userAi({
+      url: `/api/v1/users/${_loginUser.email}`,
+      method: 'get',
+    })
+    user.value = response.data.data.result
+    console.log(user.value)
+  } catch (e) {
+    console.error('사용자 정보 조회 실패:', e)
+  }
+}
+
+const fetchPlanDetail = async () => {
   try {
     const { data } = await userAi.get('/api/v1/plans/me')
-    myPlans.value = data.data.result
-    myPlansCount.value = myPlans.value.length
-    console.log(myPlans.value)
+    const planList = data.data.result
+    myPlansCount.value = planList.length
+
+    const fullPlans = await Promise.all(
+      planList.map(async (p) => {
+        try {
+          const detailRes = await userAi.get(`/api/v1/plans/me/${p.id}`)
+          const detail = detailRes.data.data.result
+
+          const destinations = detail.paths.map((path) => path.attractionsTitle).join(' → ')
+
+          return {
+            ...p,
+            createDateTime: detail.createDateTime,
+            paths: detail.paths,
+            destinations,
+          }
+        } catch (e) {
+          console.warn(`계획 ${p.id}의 상세 정보를 불러오지 못함`, e)
+          return {
+            ...p,
+            paths: [],
+            destinations: '',
+          }
+        }
+      }),
+    )
+
+    plans.value = fullPlans
+    // console.log(plans.value)
+
+    myPlansCount.value = fullPlans.length
   } catch (e) {
-    console.error('내 여행 계획 조회 실패:', e)
+    console.error('전체 계획 불러오기 실패:', e)
   }
 }
 
 onMounted(() => {
-  fetchMyPlans()
-})
-
-// 사용자 정보
-const user = ref({
-  nickname: '여행자',
-  email: 'traveler@example.com',
-  profileImage: null,
-  joinDate: '2023-01-15',
-  tripCount: 5,
-  postCount: 8,
-  reviewCount: 12,
-  likeCount: 24,
+  fetchPlanDetail()
+  fetchUser()
+  fetchBoard()
 })
 
 // 탭 메뉴
@@ -310,99 +355,6 @@ const tabs = [
   { id: 'likes', name: '좋아요' },
 ]
 const activeTab = ref('trips')
-
-// 여행 계획 데이터
-const trips = ref([
-  {
-    id: 1,
-    title: '제주도 힐링 여행',
-    startDate: '2023-05-15',
-    endDate: '2023-05-18',
-    destinations: ['제주시', '서귀포시'],
-    status: 'completed',
-    days: 4,
-    placeCount: 12,
-  },
-  {
-    id: 2,
-    title: '부산 맛집 투어',
-    startDate: '2023-07-22',
-    endDate: '2023-07-24',
-    destinations: ['해운대', '광안리', '남포동'],
-    status: 'completed',
-    days: 3,
-    placeCount: 8,
-  },
-  {
-    id: 3,
-    title: '서울 근교 당일치기',
-    startDate: '2023-09-10',
-    endDate: '2023-09-10',
-    destinations: ['가평', '청평'],
-    status: 'completed',
-    days: 1,
-    placeCount: 4,
-  },
-  {
-    id: 4,
-    title: '강원도 스키 여행',
-    startDate: '2024-01-20',
-    endDate: '2024-01-22',
-    destinations: ['평창', '강릉'],
-    status: 'upcoming',
-    days: 3,
-    placeCount: 5,
-  },
-])
-
-// 게시글 데이터
-const posts = ref([
-  {
-    id: 1,
-    title: '제주도 3박 4일 여행 후기 - 렌트카 없이 대중교통으로 다녀온 여행',
-    content:
-      '안녕하세요! 지난 5월에 다녀온 제주도 여행 후기를 공유합니다. 이번 여행은 렌트카 없이 대중교통만으로 다녀왔는데요, 생각보다 불편함 없이 잘 다녀왔습니다. 제주도 버스는 생각보다 노선도 많고 배차 간격도 괜찮았어요. 특히 제주시 내에서는 버스가 정말 편리했습니다. 첫째 날에는 제주공항에 도착해서 바로 시내로 이동했습니다. 공항 리무진 버스를 타고 시내 중심가로 이동한 후, 숙소에 체크인했어요. 숙소는 제주시 중심가에 위치한 게스트하우스로 예약했는데, 위치가 정말 좋았습니다.',
-    createdAt: '2023-05-20',
-    category: '여행 후기',
-    viewCount: 245,
-    commentCount: 18,
-    likeCount: 42,
-  },
-  {
-    id: 2,
-    title: '부산 맛집 추천 - 현지인이 알려준 숨은 맛집 8곳',
-    content:
-      "부산에 살고 있는 친구가 알려준 현지인만 아는 숨은 맛집들을 소개합니다! 관광객들이 많이 가는 유명 맛집도 좋지만, 현지인들이 자주 찾는 맛집은 또 다른 매력이 있더라고요. 첫 번째로 소개할 곳은 남포동에 위치한 '할매국밥'입니다. 이름 그대로 할머니가 운영하시는 국밥집인데, 정말 깊은 맛이 일품이에요. 아침 일찍부터 문을 열어서 현지 상인들이 아침식사로 많이 찾는 곳이기도 합니다. 두 번째는 광안리 근처의 '바다회사랑'이라는 회 전문점입니다.",
-    createdAt: '2023-07-28',
-    category: '맛집 정보',
-    viewCount: 312,
-    commentCount: 24,
-    likeCount: 56,
-  },
-  {
-    id: 3,
-    title: '가을 단풍 명소 추천 - 서울 근교 당일치기 코스',
-    content:
-      '안녕하세요! 가을이 깊어가는 요즘, 서울 근교에서 당일치기로 다녀올 수 있는 단풍 명소를 소개합니다. 첫 번째로 추천드리는 곳은 가평의 아침고요수목원입니다. 서울에서 차로 약 1시간 거리에 위치해 있어 접근성이 좋고, 다양한 테마 정원과 함께 가을 단풍을 즐길 수 있어요. 특히 한국 정원의 아름다움을 잘 느낄 수 있는 곳이라 외국인 친구들에게 소개하기도 좋습니다. 두 번째는 청평의 청평호수길입니다. 호수를 따라 조성된 산책로를 걸으며 물에 비친 단풍을 감상할 수 있어요.',
-    createdAt: '2023-10-15',
-    category: '여행 정보',
-    viewCount: 189,
-    commentCount: 12,
-    likeCount: 37,
-  },
-])
-
-// 컴포넌트 마운트 시 실행
-onMounted(() => {
-  // 실제 구현에서는 API 호출로 데이터 로드
-  loadUserData()
-})
-
-// 사용자 데이터 로드
-const loadUserData = () => {
-  // 실제 구현에서는 API 호출
-  console.log('사용자 데이터 로드')
-}
 
 // 유틸리티 함수
 const getInitials = (name) => {
@@ -455,7 +407,7 @@ const deleteReview = (reviewId) => {
 const toggleLike = (placeId) => {
   // 실제 구현에서는 API 호출
   console.log(`장소 ${placeId} 좋아요 취소`)
-  likes.value = likes.value.filter((place) => place.id !== placeId)
+  // likes.value = likes.value.filter((place) => place.id !== placeId)
 }
 
 const openImageViewer = (images, index) => {
@@ -557,7 +509,7 @@ const openImageViewer = (images, index) => {
 
 .profile-joined {
   font-size: 0.9rem;
-  color: var(--text-light);
+  /* color: var(--text-light); */
 }
 
 .profile-actions {

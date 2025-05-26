@@ -325,7 +325,6 @@ const saveChanges = async () => {
       },
       data: userToUpdate,
     })
-
     console.log(formData.value)
 
     // 성공 메시지 표시

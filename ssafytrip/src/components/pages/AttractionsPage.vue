@@ -281,7 +281,6 @@ watch(sidos, () => {
     const match = sidos.value.find((s) => s.sidoName === route.query.keyword)
     if (match) {
       filters.sidoCode = match.sidoCode
-      loadGuguns(match.sidoCode) // 필요 시 구군도 초기화
       searchAttractions()
     }
   }
