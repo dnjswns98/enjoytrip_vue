@@ -260,6 +260,8 @@ import TheMap from '@/components/map/TheMap.vue'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { userAi } from '@/axios'
 import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+const route = useRoute()
 
 const router = useRouter()
 const isExpanded = ref(false)
@@ -285,6 +287,10 @@ const isPlanActive = computed(() => currentPlanId.value !== null)
 onMounted(() => {
   loadSidos()
   fetchPlans()
+  const myPageToplanId = route.query.planId
+  if (myPageToplanId) {
+    loadPlanDetail(myPageToplanId) // myPage에서 planId 기반으로 기존 계획 불러오기
+  }
 })
 
 const plans = ref([])

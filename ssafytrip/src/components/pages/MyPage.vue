@@ -102,9 +102,7 @@
               {{ plan.destinations || '명소 정보 없음' }}
             </div>
             <div class="trip-footer">
-              <router-link :to="`/plan/${plan.id}`" class="btn btn-outline btn-sm">
-                상세 보기
-              </router-link>
+              <button @click="viewPlan(plan.id)" class="btn btn-outline btn-sm">상세 보기</button>
               <div class="trip-meta">
                 <span class="trip-places">{{ plan.paths.length }}곳</span>
               </div>
@@ -330,6 +328,10 @@ const fetchPlanDetail = async () => {
   } catch (e) {
     console.error('전체 계획 불러오기 실패:', e)
   }
+}
+
+const viewPlan = (planId) => {
+  router.push({ name: 'PlanCreate', query: { planId } })
 }
 
 onMounted(() => {
