@@ -84,17 +84,6 @@
               </p>
             </router-link>
           </div>
-
-          <div class="feature-card">
-            <div class="feature-icon">
-              <img
-                src="https://images.unsplash.com/photo-1617440168937-c6497888fea9?q=80&w=1974&auto=format&fit=crop"
-                alt="커뮤니티"
-              />
-            </div>
-            <h3 class="feature-title">커뮤니티</h3>
-            <p class="feature-description">여행자들과 소통하며 유용한 정보와 팁을 교환하세요.</p>
-          </div>
         </div>
       </div>
     </section>

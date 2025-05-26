@@ -185,7 +185,7 @@
               <p class="review-text">{{ review.content }}</p>
             </div>
             <div class="review-actions">
-              <button @click="editReview(review.id)" class="btn btn-outline btn-sm">수정</button>
+              <button @click="openReviewModal(review)" class="btn btn-outline btn-sm">수정</button>
               <button @click="deleteReview(review.id)" class="btn btn-danger btn-sm">삭제</button>
             </div>
           </div>
@@ -234,6 +234,22 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="showReviewModal" class="modal-overlay" @click="closeReviewModal">
+    <div class="modal-box" @click.stop>
+      <h3 class="modal-title">✏️ 리뷰 수정</h3>
+      <textarea
+        v-model="editingReview.content"
+        class="modal-textarea"
+        rows="5"
+        placeholder="리뷰 내용을 입력하세요"
+      ></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-outline" @click="closeReviewModal">취소</button>
+        <button class="btn btn-primary" @click="saveReviewEdit">저장</button>
       </div>
     </div>
   </div>
@@ -372,9 +388,30 @@ const deletePost = async (postId) => {
   }
 }
 
-const editReview = (reviewId) => {
-  // 실제 구현에서는 리뷰 수정 페이지로 이동
-  console.log(`리뷰 ${reviewId} 수정`)
+const showReviewModal = ref(false)
+const editingReview = ref({ id: null, content: '' })
+
+const closeReviewModal = () => {
+  showReviewModal.value = false
+  editingReview.value = { id: null, content: '' }
+}
+
+const openReviewModal = (review) => {
+  editingReview.value = { ...review }
+  showReviewModal.value = true
+}
+
+const saveReviewEdit = async () => {
+  try {
+    await userAi.put(`/api/v1/reviews/${editingReview.value.id}`, {
+      content: editingReview.value.content,
+    })
+    alert('리뷰가 수정되었습니다')
+    showReviewModal.value = false
+    fetchMyReviews() // 리뷰 목록 갱신 함수
+  } catch (e) {
+    alert('수정 실패')
+  }
 }
 
 const deleteReview = async (id) => {
@@ -1115,5 +1152,50 @@ const toggleLike = (placeId) => {
   .profile-actions {
     flex-direction: column;
   }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.modal-textarea {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 1rem;
+  resize: vertical;
+  margin-bottom: 1.5rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
 }
 </style>
