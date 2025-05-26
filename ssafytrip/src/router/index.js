@@ -27,7 +27,7 @@ const routes = [
     path: '/board/edit/:id',
     name: 'BoardEdit',
     component: BoardWritePage,
-    props: true
+    props: true,
   },
   { path: '/notice', name: 'Notice', component: NoticePage },
   { path: '/attractions', name: 'Attractions', component: AttractionsPage },
@@ -58,6 +58,11 @@ const routes = [
     path: '/notice-write',
     name: 'NoticeWrite',
     component: () => import('@/components/pages/NoticeWritePage.vue'),
+  },
+  {
+    path: '/ai',
+    name: 'Ai',
+    component: () => import('@/components/pages/RecommendationPage.vue'),
   },
 ]
 

@@ -48,7 +48,7 @@
               <div class="stat-label">작성 게시글</div>
             </div>
             <div class="stat-item">
-              <div class="stat-value">{{}}</div>
+              <div class="stat-value">{{ reviews.length }}</div>
               <div class="stat-label">작성 리뷰</div>
             </div>
             <div class="stat-item">
@@ -182,32 +182,9 @@
 
         <div v-else class="reviews-list">
           <div v-for="review in reviews" :key="review.id" class="review-item card">
-            <div class="review-place">
-              <img :src="review.placeImage" :alt="review.placeName" class="place-image" />
-              <div class="place-info">
-                <h3 class="place-name">{{ review.placeName }}</h3>
-                <p class="place-location">{{ review.placeLocation }}</p>
-              </div>
-            </div>
             <div class="review-content">
-              <div class="review-rating">
-                <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= review.rating }">
-                  ★
-                </span>
-                <span class="rating-text">{{ review.rating }}.0</span>
-                <span class="review-date">{{ formatDate(review.createdAt) }}</span>
-              </div>
+              <span class="review-date">{{ formatDate(review.modifyDateTime) }}</span>
               <p class="review-text">{{ review.content }}</p>
-              <div v-if="review.images.length > 0" class="review-images">
-                <img
-                  v-for="(image, index) in review.images"
-                  :key="index"
-                  :src="image"
-                  alt="리뷰 이미지"
-                  class="review-image"
-                  @click="openImageViewer(review.images, index)"
-                />
-              </div>
             </div>
             <div class="review-actions">
               <button @click="editReview(review.id)" class="btn btn-outline btn-sm">수정</button>
@@ -268,7 +245,21 @@
 import { ref, onMounted } from 'vue'
 import { userAi } from '@/axios'
 import { useUserStore } from '@/store/user'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 const { _loginUser } = useUserStore()
+
+const reviews = ref([])
+const fetchMyReviews = async () => {
+  try {
+    const res = await userAi.get('/api/v1/reviews/me')
+    reviews.value = res.data.data.result
+    console.log(reviews.value)
+  } catch (error) {
+    console.error('내 댓글 불러오기 실패:', error)
+  }
+}
 
 const boards = ref([])
 const plans = ref([])
@@ -345,6 +336,7 @@ onMounted(() => {
   fetchPlanDetail()
   fetchUser()
   fetchBoard()
+  fetchMyReviews()
 })
 
 // 탭 메뉴
@@ -366,28 +358,15 @@ const formatDate = (dateString) => {
   return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`
 }
 
-const formatDateRange = (startDate, endDate) => {
-  return `${formatDate(startDate)} - ${formatDate(endDate)}`
-}
-
-const getTripStatusText = (status) => {
-  switch (status) {
-    case 'upcoming':
-      return '예정된 여행'
-    case 'ongoing':
-      return '진행 중'
-    case 'completed':
-      return '완료됨'
-    default:
-      return '상태 미정'
-  }
-}
-
-const deletePost = (postId) => {
+const deletePost = async (postId) => {
   if (confirm('정말 이 게시글을 삭제하시겠습니까?')) {
-    // 실제 구현에서는 API 호출
-    console.log(`게시글 ${postId} 삭제`)
-    posts.value = posts.value.filter((post) => post.id !== postId)
+    await userAi({
+      url: `/api/v1/boards/${postId}`,
+      method: 'delete',
+    })
+
+    alert('게시글이 삭제되었습니다.')
+    fetchBoard()
   }
 }
 
@@ -396,11 +375,10 @@ const editReview = (reviewId) => {
   console.log(`리뷰 ${reviewId} 수정`)
 }
 
-const deleteReview = (reviewId) => {
+const deleteReview = async (id) => {
   if (confirm('정말 이 리뷰를 삭제하시겠습니까?')) {
-    // 실제 구현에서는 API 호출
-    console.log(`리뷰 ${reviewId} 삭제`)
-    reviews.value = reviews.value.filter((review) => review.id !== reviewId)
+    await userAi.delete(`/api/v1/reviews/${id}`)
+    fetchMyReviews()
   }
 }
 
@@ -408,11 +386,6 @@ const toggleLike = (placeId) => {
   // 실제 구현에서는 API 호출
   console.log(`장소 ${placeId} 좋아요 취소`)
   // likes.value = likes.value.filter((place) => place.id !== placeId)
-}
-
-const openImageViewer = (images, index) => {
-  // 실제 구현에서는 이미지 뷰어 모달 표시
-  console.log('이미지 뷰어 열기', images, index)
 }
 </script>
 
@@ -859,7 +832,7 @@ const openImageViewer = (images, index) => {
 .review-date {
   margin-left: auto;
   font-size: 0.9rem;
-  color: var(--text-light);
+  color: var(--text-dark);
 }
 
 .review-text {

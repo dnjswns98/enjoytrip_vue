@@ -28,38 +28,61 @@
       <div class="container">
         <div class="features-grid">
           <div class="feature-card">
-            <div class="feature-icon">
-              <img
-                src="https://images.unsplash.com/photo-1609138271261-a2c7e8636ff7?q=80&w=1974&auto=format&fit=crop"
-                alt="명소 탐색"
-              />
-            </div>
-            <h3 class="feature-title">명소 탐색</h3>
-            <p class="feature-description">전국의 다양한 관광 명소를 검색하고 정보를 확인하세요.</p>
+            <router-link to="/ai">
+              <div class="feature-icon">
+                <img
+                  src="https://images.unsplash.com/photo-1609138271261-a2c7e8636ff7?q=80&w=1974&auto=format&fit=crop"
+                  alt="AI 추천"
+                />
+              </div>
+              <h3 class="feature-title">AI 추천</h3>
+              <p class="feature-description">
+                AI에게 지역, 목적, 유형을 얘기하고 여행지를 추천 받아요.
+              </p>
+            </router-link>
           </div>
 
           <div class="feature-card">
-            <div class="feature-icon">
-              <img
-                src="https://images.unsplash.com/photo-1548115184-bc6544d06a58?q=80&w=2070&auto=format&fit=crop"
-                alt="여행 계획"
-              />
-            </div>
-            <h3 class="feature-title">여행 계획</h3>
-            <p class="feature-description">나만의 맞춤형 여행 일정을 쉽게 만들고 관리하세요.</p>
+            <router-link to="/attractions">
+              <div class="feature-icon">
+                <img
+                  src="https://images.unsplash.com/photo-1609138271261-a2c7e8636ff7?q=80&w=1974&auto=format&fit=crop"
+                  alt="명소 탐색"
+                />
+              </div>
+              <h3 class="feature-title">명소 탐색</h3>
+              <p class="feature-description">
+                전국의 다양한 관광 명소를 검색하고 정보를 확인하세요.
+              </p>
+            </router-link>
           </div>
 
           <div class="feature-card">
-            <div class="feature-icon">
-              <img
-                src="https://images.unsplash.com/photo-1578500351865-d6c3706f46bc?q=80&w=2072&auto=format&fit=crop"
-                alt="여행 후기"
-              />
-            </div>
-            <h3 class="feature-title">여행 후기</h3>
-            <p class="feature-description">
-              여행 경험을 공유하고 다른 여행자들의 이야기를 들어보세요.
-            </p>
+            <router-link to="/plan-create">
+              <div class="feature-icon">
+                <img
+                  src="https://images.unsplash.com/photo-1548115184-bc6544d06a58?q=80&w=2070&auto=format&fit=crop"
+                  alt="여행 계획"
+                />
+              </div>
+              <h3 class="feature-title">여행 계획</h3>
+              <p class="feature-description">나만의 맞춤형 여행 일정을 쉽게 만들고 관리하세요.</p>
+            </router-link>
+          </div>
+
+          <div class="feature-card">
+            <router-link to="/board">
+              <div class="feature-icon">
+                <img
+                  src="https://images.unsplash.com/photo-1578500351865-d6c3706f46bc?q=80&w=2072&auto=format&fit=crop"
+                  alt="여행 후기"
+                />
+              </div>
+              <h3 class="feature-title">여행 후기</h3>
+              <p class="feature-description">
+                여행 경험을 공유하고 다른 여행자들의 이야기를 들어보세요.
+              </p>
+            </router-link>
           </div>
 
           <div class="feature-card">

@@ -14,6 +14,7 @@
             <li><router-link to="/plan-create">여행 계획</router-link></li>
             <li><router-link to="/board">게시판</router-link></li>
             <li><router-link to="/notice">공지사항</router-link></li>
+            <li><router-link to="/ai">AI 추천</router-link></li>
           </ul>
         </nav>
 
