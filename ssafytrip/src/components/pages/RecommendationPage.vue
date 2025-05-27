@@ -112,12 +112,6 @@
                 <span class="address-icon">📍</span>
                 {{ place.address }}
               </div>
-              <div class="place-actions">
-                <button @click="showOnMap(place)" class="btn btn-outline btn-sm">
-                  <span class="btn-icon">🗺️</span>
-                  지도에서 보기
-                </button>
-              </div>
             </div>
           </div>
         </div>
