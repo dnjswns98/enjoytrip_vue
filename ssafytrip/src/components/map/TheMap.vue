@@ -44,16 +44,16 @@ watch(
   { deep: true, immediate: true },
 )
 
-// watch(
-//   () => props.center,
-//   (newCenter) => {
-//     if (newCenter && map) {
-//       const latlng = new kakao.maps.LatLng(newCenter.lat, newCenter.lng)
-//       map.setCenter(latlng)
-//     }
-//   },
-//   { immediate: true },
-// )
+watch(
+  () => props.center,
+  (newCenter) => {
+    if (newCenter && map) {
+      const latlng = new kakao.maps.LatLng(newCenter.lat, newCenter.lng)
+      map.setCenter(latlng)
+    }
+  },
+  { immediate: true },
+)
 
 // watch(
 //   () => props.selectedAttraction,
@@ -199,7 +199,7 @@ const handleResize = () => {
 .map-container {
   width: 100%;
   height: 100%;
-  min-height: 1500px;
+  min-height: 950px;
 }
 .map-wrapper {
   position: relative;

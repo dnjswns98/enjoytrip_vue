@@ -20,8 +20,9 @@
               v-for="item in plans"
               :key="item.id"
               :class="{ selected: item.id === currentPlanId }"
+              @click="loadPlanDetail(item.id)"
             >
-              <span class="plan-title" @click="loadPlanDetail(item.id)">
+              <span class="plan-title">
                 {{ item.title || '제목 없음' }}
               </span>
               <button class="btn-remove" @click="deletePlan(item.id)">🗑️</button>
@@ -1129,8 +1130,8 @@ const moveDown = (index) => {
   z-index: 9999;
 }
 .map-modal {
-  width: 90vw;
-  height: 90vh;
+  width: 80vw;
+  height: 60vh;
   background-color: white;
   border-radius: 8px;
   overflow: hidden;
