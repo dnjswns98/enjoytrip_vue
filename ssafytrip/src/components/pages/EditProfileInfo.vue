@@ -327,6 +327,9 @@ const saveChanges = async () => {
     })
     console.log(formData.value)
 
+    _loginUser.value.nickName = userToUpdate.nickName
+    console.log(_loginUser.value.nickName)
+
     // 성공 메시지 표시
     alert('회원정보가 성공적으로 수정되었습니다.')
 

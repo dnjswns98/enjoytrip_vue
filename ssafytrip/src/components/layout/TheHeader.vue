@@ -98,14 +98,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
 import { useUserStore } from '@/store/user'
 const userStore = useUserStore()
 
 const isLoggedIn = ref(userStore.isLoggedIn)
-const user = ref(userStore.loginUser)
+const user = computed(() => userStore._loginUser)
 
-// console.log(user)
+console.log(user.value)
 
 // 상태 관리
 const isDropdownOpen = ref(false)
@@ -124,10 +124,10 @@ onMounted(() => {
 })
 
 watch(
-  () => userStore.isLoggedIn,
+  () => userStore._isLoggedIn,
   () => {
     isLoggedIn.value = userStore.isLoggedIn
-    user.value = userStore.loginUser
+    user.value = userStore._loginUser
   },
 )
 
