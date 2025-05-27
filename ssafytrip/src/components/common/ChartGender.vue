@@ -1,7 +1,10 @@
 <template>
   <div>
+    <br />
     <h3 class="chart-title">성비</h3>
-    <Doughnut :data="chartData" :options="chartOptions" />
+    <div class="chart-container">
+      <Doughnut :data="chartData" :options="chartOptions" />
+    </div>
   </div>
 </template>
 
@@ -36,3 +39,11 @@ const chartOptions = {
   },
 }
 </script>
+
+<style scoped>
+.chart-container {
+  width: 250px;
+  height: 250px;
+  margin: auto;
+}
+</style>
