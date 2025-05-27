@@ -161,6 +161,7 @@
         <div class="modal-left">
           <TheMap
             v-if="selectedAttraction"
+            :paths="mapPaths"
             :show-markers="true"
             :is-expanded="true"
             :selected-attraction="selectedAttraction"
@@ -170,14 +171,26 @@
 
         <div class="modal-right">
           <h2 class="modal-title">{{ selectedAttraction.title }}</h2>
-          <p><strong>주소:</strong> {{ selectedAttraction.addr1 }}</p>
+          <p>
+            <strong>주소:</strong
+            >{{ selectedAttraction.addr1 || selectedAttraction.addr2 || '주소 정보 없음' }}
+          </p>
           <p><strong>카테고리:</strong> {{ getContentName(selectedAttraction.contentTypeId) }}</p>
           <p v-if="selectedAttraction.tel"><strong>연락처:</strong> {{ selectedAttraction.tel }}</p>
           <p v-if="selectedAttraction.homepage">
             <strong>홈페이지:</strong>
-            <a :href="selectedAttraction.homepage" target="_blank" class="link">바로가기</a>
+            <a :href="formatHomepage(selectedAttraction.homepage)" target="_blank" class="link"
+              >바로가기</a
+            >
           </p>
-
+          <p v-if="selectedAttraction.overview">{{ selectedAttraction.overview }}</p>
+          <div v-if="selectedAttraction.male !== 0 || selectedAttraction.female !== 0">
+            <ChartGender :male="selectedAttraction.male" :female="selectedAttraction.female" />
+          </div>
+          <div v-else style="color: red">
+            <br />
+            <strong>해당 관광지를 계획에 담은 사용자가 없습니다.</strong>
+          </div>
           <div class="modal-actions">
             <button class="btn btn-outline" @click="closeDetailModal">닫기</button>
           </div>
@@ -193,6 +206,7 @@ import { userAiNoAuth } from '@/axios'
 import { useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import TheMap from '../map/TheMap.vue'
+import ChartGender from '../common/ChartGender.vue'
 import SearchFilter from '../common/SearchFilter.vue'
 import AttractionCard from '../common/AttractionCard.vue'
 import Pagination from '../common/Pagination.vue'
@@ -205,6 +219,12 @@ const isExpanded = ref(false)
 const mapPaths = computed(() => {
   return selectedAttraction.value ? [{ attraction: selectedAttraction.value }] : []
 })
+
+const formatHomepage = (html) => {
+  if (!html) return ''
+  const match = html.match(/href="([^"]+)"/)
+  return match ? match[1] : ''
+}
 
 const handleExpand = () => {
   isExpanded.value = true
@@ -333,7 +353,7 @@ const searchAttractions = async () => {
     const { result, totalPages: apiTotalPages, totalCount } = response.data.data
 
     attractions.value = result
-    console.log('overview:', attractions.value)
+    // console.log('overview:', attractions.value)
     totalPages.value = apiTotalPages
     totalItems.value = totalCount
   } catch (e) {
@@ -368,15 +388,19 @@ const selectAttraction = (attraction) => {
 
 const showDetailModal = ref(false)
 
-const viewAttractionDetail = (attraction) => {
+const viewAttractionDetail = async (attraction) => {
   // console.log(attraction)
+  const response = await userAiNoAuth(`api/v1/attractions/detail/${attraction.no}`)
+  const temp = response.data.data.result
 
   selectedAttraction.value = {
-    ...attraction,
-    latitude: parseFloat(attraction.latitude),
-    longitude: parseFloat(attraction.longitude),
+    ...temp,
+    latitude: parseFloat(temp.latitude),
+    longitude: parseFloat(temp.longitude),
+    male: parseInt(response.data.data.maleCount),
+    female: parseInt(response.data.data.femaleCount),
   }
-  console.log(selectedAttraction.value)
+  console.log('temp: ', selectedAttraction.value)
   showDetailModal.value = true
 }
 

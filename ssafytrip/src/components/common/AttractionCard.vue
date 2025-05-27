@@ -9,7 +9,7 @@
     <div class="attraction-content">
       <div class="attraction-location">
         <span class="location-icon">📍</span>
-        {{ attraction.addr1 }}
+        {{ attraction.addr1 || attraction.addr2 || '주소 정보 없음' }}
       </div>
       <p class="attraction-address">{{ attraction.addr2 || '' }}</p>
       <h3>{{ attraction.title }}</h3>
