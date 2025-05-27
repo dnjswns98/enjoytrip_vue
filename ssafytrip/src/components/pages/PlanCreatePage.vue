@@ -211,7 +211,7 @@
                     <p>지도 로딩 중...</p>
                   </div>
                   <TheMap
-                    :paths="selectedAttractions"
+                    :paths="plan.paths"
                     :show-markers="true"
                     :show-polyline="true"
                     :is-expanded="false"

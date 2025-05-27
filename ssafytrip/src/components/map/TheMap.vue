@@ -199,7 +199,7 @@ const handleResize = () => {
 .map-container {
   width: 100%;
   height: 100%;
-  min-height: 600px;
+  min-height: 1500px;
 }
 .map-wrapper {
   position: relative;
